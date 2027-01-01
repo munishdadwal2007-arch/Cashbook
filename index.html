@@ -175,7 +175,6 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div id="dayTrio"></div>
 <div class="line total"><span id="dayLabel">Profit</span><b id="dayProfit">₹0</b></div>
 <div class="line"><span>Personal expense</span><b id="dayPersonal">₹0</b></div>
-<div class="line"><span>Dasbandh 5%<small>of the day's profit</small></span><b id="dayGod">₹0</b></div>
 </section>
 <section class="panel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
@@ -207,13 +206,12 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <form id="settings" class="pad" novalidate>
 <label class="f">Old balance before using this app (₹, use minus for loss)<input type="number" id="opening" step="any" placeholder="0"></label>
 <button class="primary" id="saveOpening" style="margin-top:10px" disabled>Save balance</button>
-<label class="check"><input type="checkbox" id="deduct" disabled>Subtract Dasbandh 5% from net balance</label>
 </form></section>
 <section class="panel"><h2>Your data</h2><div class="pad">
 <p class="note">Everything is saved in your Google Sheet.</p>
 <p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
 <button type="button" id="refresh" style="margin-top:8px">Refresh</button> <button type="button" id="disconnect" style="margin-top:8px">Disconnect this device</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Profit = Income − Clinic expenses. Personal expenses do not reduce profit. Dasbandh 5% is counted on each day's profit; a loss day counts as ₹0.</p></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Personal expenses do not reduce profit.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
@@ -257,11 +255,16 @@ let months={},cfg={},cfgExists=false,readyM=false,readyC=false,kind='income',edi
 
 const items=()=>Object.values(months).flatMap(m=>Object.entries(m.items||{}).filter(([,v])=>v).map(([id,v])=>({id,...v})));
 function byDay(list){const o={};for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
- for(const d of Object.values(o)){d.profit=d.income-d.clinic;d.god=d.profit>0?Math.round(d.profit*.05):0}return o}
+ /* Dasbandh is 5% of the whole month's (income - clinic expense). Each day gets its share, so days add up to the month exactly. */
+ const dates=Object.keys(o).sort(),month={},run={};
+ for(const x of dates){const k=x.slice(0,7);month[k]=(month[k]||0)+o[x].income-o[x].clinic}
+ for(const x of dates){const k=x.slice(0,7),d=o[x],gross=d.income-d.clinic,before=run[k]||0;run[k]=before+gross;
+  d.god=month[k]>0?Math.round(run[k]*.05)-Math.round(before*.05):0;d.profit=gross-d.god}
+ return o}
 const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k];return t},{income:0,clinic:0,personal:0,profit:0,god:0});
-const net=t=>t.profit-(cfg.deduct?t.god:0);
+const net=t=>t.profit; /* profit is already after Dasbandh */
 
-function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic]].map(([l,v])=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v)));return r}))}
+function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic],['Less: Dasbandh 5%',t.god]].map(([l,v])=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v)));return r}))}
 function headline(label,num,p,word){$(label).textContent=word+(p<0?' loss':' profit');$(num).textContent=money(p);$(num).className=tone(p)}
 /* kept cash = separate entries, plus days that were ticked in the earlier version */
 function keptState(days){
@@ -303,20 +306,18 @@ function drawCharts(all,days,date,m){
 
 function render(){
  const ready=readyM&&readyC;
- $('save').disabled=!ready||busy;$('saveOpening').disabled=$('deduct').disabled=!ready;
+ $('save').disabled=!ready||busy;$('saveOpening').disabled=!ready;
  document.querySelectorAll('[data-add]').forEach(b=>b.disabled=!ready);
  if(!ready)return;
  const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0,aside=cfg.aside||{};
  const bal=opening+net(total(Object.values(days)));
  $('balance').textContent=money(bal);
  $('balanceNote').textContent=(bal<0?'Overall loss':'Overall profit')+' across all months';
- $('deduct').checked=!!cfg.deduct;
  if(document.activeElement!==$('opening'))$('opening').value=opening?opening/100:'';
 
  const date=$('viewDate').value||today(),d=days[date]||total([]);
  headline('dayLabel','dayProfit',d.profit,date===today()?"Today's":nice(date,{day:'numeric',month:'short'}));
  trio($('dayTrio'),d);$('dayPersonal').textContent=money(d.personal);
- $('dayGod').textContent=money(d.god||0);
  const k=keptState(days);
  $('godLeft').textContent=money(Math.abs(k.left));
  document.querySelector('.godbox .cap').textContent=k.left<0?"Dasbandh 5% kept extra":"Dasbandh 5% still to keep";
@@ -351,7 +352,7 @@ function render(){
   tr.append(d,el('td',num(r.income)),el('td',num(r.clinic)),el('td',num(r.personal)),el('td',num(r.profit),tone(r.profit)));
   const c=el('td',r.god?num(r.god):'–');
   tr.append(c);return tr};
- if(inMonth.length)split($('days'),inMonth,dayRow,['Date','Income','Clinic','Personal','Profit','5%'],['Total',num(t.income),num(t.clinic),num(t.personal),num(t.profit),num(t.god)],[0]);else none($('days'));
+ if(inMonth.length)split($('days'),inMonth,dayRow,['Date','Income','Clinic','Personal','Net profit','5%'],['Total',num(t.income),num(t.clinic),num(t.personal),num(t.profit),num(t.god)],[0]);else none($('days'));
  const spent=all.filter(e=>e.kind!=='income'&&e.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
  const expRow=e=>{const tr=el('tr'),i=el('td',null,'text'),open=el('button',e.note);open.type='button';open.onclick=()=>startEdit(e);i.append(open);
   tr.append(el('td',short2(e.date)),i,el('td',e.kind==='clinic'?'Clinic':'Personal','text'),el('td',money(e.paise)));return tr};
@@ -420,7 +421,6 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)retu
  const ok=await write(()=>patch(date,id,entry));
  busy=false;if(ok){reset();$('viewDate').value=date;$('month').value=date.slice(0,7);toast('Saved')}else say($('msg').textContent);render()};
 $('settings').onsubmit=ev=>{ev.preventDefault();if(!readyC)return;const v=Math.round(parseFloat($('opening').value||0)*100);$('opening').blur();write(()=>saveCfg({opening:v})).then(ok=>ok&&toast('Balance saved'))};
-$('deduct').onchange=()=>{const on=$('deduct').checked;write(()=>saveCfg({deduct:on}))};
 $('viewDate').onchange=()=>{if(!$('viewDate').value)$('viewDate').value=today();$('month').value=$('viewDate').value.slice(0,7);render()};
 const stepDay=n=>{const d=new Date(($('viewDate').value||today())+'T12:00');d.setDate(d.getDate()+n);$('viewDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('viewDate').onchange()};
 $('dprev').onclick=()=>stepDay(-1);$('dnext').onclick=()=>stepDay(1);
