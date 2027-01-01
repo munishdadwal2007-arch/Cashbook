@@ -154,7 +154,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 /* phone: entry buttons at the very top, graph at the very bottom */
 @media (max-width:620px){
  #tab-today .cols>div{display:contents}#weekPanel{order:1}
- .wrap>.adds{flex-direction:column-reverse;flex-wrap:nowrap;padding:0;border:0;gap:8px;margin-bottom:8px}
+ .wrap>.adds{flex-direction:column;flex-wrap:nowrap;padding:0;border:0;gap:8px;margin-bottom:8px}
  .wrap>.adds button{flex:none;width:100%;min-height:44px;font-size:.95rem}
 }
 </style>
@@ -192,9 +192,9 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 </div>
 <section class="panel"><h2>Entries</h2>
 <div class="adds" id="adds">
-<button type="button" data-add="income" disabled>Add Income</button>
-<button type="button" data-add="clinic" disabled>Clinic Expenses</button>
 <button type="button" data-add="personal" disabled>Personal Expenses</button>
+<button type="button" data-add="clinic" disabled>Clinic Expenses</button>
+<button type="button" data-add="income" disabled>Add Income</button>
 </div>
 <div id="entries"></div>
 </section>
@@ -242,7 +242,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <dialog id="sheet" aria-labelledby="formTitle">
 <form id="form" novalidate>
 <div class="sheethead"><h2 id="formTitle">Add entry</h2><button type="button" id="cancel">Close</button></div>
-<div class="seg" role="group" aria-label="Entry type"><button type="button" data-kind="income">Income</button><button type="button" data-kind="clinic">Clinic expense</button><button type="button" data-kind="personal">Personal</button></div>
+<div class="seg" role="group" aria-label="Entry type"><button type="button" data-kind="personal">Personal</button><button type="button" data-kind="clinic">Clinic expense</button><button type="button" data-kind="income">Income</button></div>
 <label class="f">Amount (₹)<input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
 <label class="f"><span id="noteLabel">Details</span><input type="text" id="note" maxlength="120" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
@@ -339,7 +339,8 @@ function render(){
  $('keepList').replaceChildren(...k.list.map(x=>{const r=el('div',null,'kline'),del=el('button',armedKeep===x.key?'Confirm delete':'Delete');del.type='button';
   del.onclick=()=>{if(armedKeep!==x.key){armedKeep=x.key;render();return}armedKeep=null;write(()=>saveCfg(x.remove))};
   r.append(el('span',nice(x.date)),el('b',money(x.paise)),del);return r}));
- const mine=all.filter(e=>e.date===date).sort((a,b)=>b.at-a.at);
+ const rank={personal:0,clinic:1,income:2};
+ const mine=all.filter(e=>e.date===date).sort((a,b)=>rank[a.kind]-rank[b.kind]||b.at-a.at);
  $('entries').replaceChildren(...(mine.length?mine.map(e=>{
   const b=el('button',null,'entry');b.type='button';
   const s=el('span',e.note||NAMES[e.kind]);s.append(el('small',NAMES[e.kind]));
