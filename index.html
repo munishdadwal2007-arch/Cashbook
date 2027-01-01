@@ -136,7 +136,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 @media (min-width:820px){.tables.two{grid-template-columns:1fr 1fr}th,td{height:22px;padding:0 8px}}
 @media (max-width:620px){nav{padding-top:3px}nav button{padding:3px 0}.wrap{padding-left:8px;padding-right:8px;padding-bottom:60px}
  .hero small{display:none}#toast{bottom:60px}th,td{height:18px;padding:0 4px}.views button{height:26px;padding:0 10px;font-size:.78rem}.bartop{gap:6px}.bartop .stepper{margin-bottom:0}.views{margin-bottom:6px}.strip div{padding:3px 6px}}
-/* God's 5% running balance */
+/* Dasbandh 5% running balance */
 .tops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .tops .hero{margin:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}
 .hero.godbox b{color:var(--ink)}
@@ -157,7 +157,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div class="wrap">
 <div class="tops">
 <div class="hero" aria-live="polite"><div><span class="cap">Net balance carried forward</span><small id="balanceNote">Loading your records</small></div><b id="balance">…</b></div>
-<div class="hero godbox" aria-live="polite"><span class="cap">God's 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
+<div class="hero godbox" aria-live="polite"><span class="cap">Dasbandh 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
 </div>
 <div id="msg" class="msg" role="status"></div>
 <section class="panel narrow" id="connect" hidden><h2>Connect to your Google Sheet</h2>
@@ -175,7 +175,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div id="dayTrio"></div>
 <div class="line total"><span id="dayLabel">Profit</span><b id="dayProfit">₹0</b></div>
 <div class="line"><span>Personal expense</span><b id="dayPersonal">₹0</b></div>
-<div class="line"><span>God's 5%<small>of the day's profit</small></span><b id="dayGod">₹0</b></div>
+<div class="line"><span>Dasbandh 5%<small>of the day's profit</small></span><b id="dayGod">₹0</b></div>
 </section>
 <section class="panel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
@@ -207,19 +207,19 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <form id="settings" class="pad" novalidate>
 <label class="f">Old balance before using this app (₹, use minus for loss)<input type="number" id="opening" step="any" placeholder="0"></label>
 <button class="primary" id="saveOpening" style="margin-top:10px" disabled>Save balance</button>
-<label class="check"><input type="checkbox" id="deduct" disabled>Subtract God's 5% from net balance</label>
+<label class="check"><input type="checkbox" id="deduct" disabled>Subtract Dasbandh 5% from net balance</label>
 </form></section>
 <section class="panel"><h2>Your data</h2><div class="pad">
 <p class="note">Everything is saved in your Google Sheet.</p>
 <p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
 <button type="button" id="refresh" style="margin-top:8px">Refresh</button> <button type="button" id="disconnect" style="margin-top:8px">Disconnect this device</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Profit = Income − Clinic expenses. Personal expenses do not reduce profit. God's 5% is counted on each day's profit; a loss day counts as ₹0.</p></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Profit = Income − Clinic expenses. Personal expenses do not reduce profit. Dasbandh 5% is counted on each day's profit; a loss day counts as ₹0.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="keepSheet" aria-labelledby="keepTitle">
 <form id="keepForm" novalidate>
-<div class="sheethead"><h2 id="keepTitle">God's 5% cash</h2><button type="button" id="keepClose">Close</button></div>
+<div class="sheethead"><h2 id="keepTitle">Dasbandh 5% cash</h2><button type="button" id="keepClose">Close</button></div>
 <div class="strip" id="keepStrip" style="grid-template-columns:repeat(3,1fr);margin:0"></div>
 <label class="f">Cash kept now (₹)<input type="number" id="keepAmount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
 <div class="chips"><button type="button" id="keepAll">Fill full balance</button></div>
@@ -319,7 +319,7 @@ function render(){
  $('dayGod').textContent=money(d.god||0);
  const k=keptState(days);
  $('godLeft').textContent=money(Math.abs(k.left));
- document.querySelector('.godbox .cap').textContent=k.left<0?"God's 5% kept extra":"God's 5% still to keep";
+ document.querySelector('.godbox .cap').textContent=k.left<0?"Dasbandh 5% kept extra":"Dasbandh 5% still to keep";
  $('godNote').textContent='Total '+money(k.due)+' · Kept '+money(k.kept);
  $('keepOpen').disabled=false;
  $('keepStrip').replaceChildren(...[['Total 5%',k.due],['Kept so far',k.kept],[k.left<0?'Extra kept':'Still to keep',Math.abs(k.left)]].map(([l,v])=>{const c=el('div',l);c.append(el('b',money(v)));return c}));
@@ -337,7 +337,7 @@ function render(){
  const m=$('month').value||today().slice(0,7);
  const inMonth=dates.filter(x=>x.startsWith(m)),t=total(inMonth.map(x=>days[x]));
  const before=opening+net(total(dates.filter(x=>x<m+'-00').map(x=>days[x])));
- $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income],['Clinic exp.',t.clinic],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal],['After personal',t.profit-t.personal,1],["God's 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c?tone(v):''));return d}));
+ $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income],['Clinic exp.',t.clinic],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal],['After personal',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c?tone(v):''));return d}));
  drawCharts(all,days,date,m);
  $('monthPending').textContent=inMonth.length?'Amounts in ₹. Tap a date to open that day.':'';
  const num=p=>(p<0?'−':'')+(Math.abs(p)/100).toLocaleString('en-IN',{maximumFractionDigits:0});
