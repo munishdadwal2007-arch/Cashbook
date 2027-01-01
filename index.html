@@ -151,6 +151,12 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 @media (max-width:620px){.tops .hero{padding:5px 7px}.tops .hero .cap{font-size:.69rem;white-space:nowrap}.tops .hero b{font-size:1.15rem}}
 .kline{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
 .kline button{border:0;color:var(--bad);padding:4px 6px}
+/* phone: entry buttons at the very top, graph at the very bottom */
+@media (max-width:620px){
+ #tab-today .cols>div{display:contents}#weekPanel{order:1}
+ .wrap>.adds{flex-direction:column-reverse;flex-wrap:nowrap;padding:0;border:0;gap:8px;margin-bottom:8px}
+ .wrap>.adds button{flex:none;width:100%;min-height:44px;font-size:.95rem}
+}
 </style>
 </head>
 <body>
@@ -182,13 +188,13 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div class="line total"><span id="dayLabel">Profit</span><b id="dayProfit">₹0</b></div>
 <div class="line"><span>Personal expense</span><b id="dayPersonal">₹0</b></div>
 </section>
-<section class="panel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
+<section class="panel" id="weekPanel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
 <section class="panel"><h2>Entries</h2>
-<div class="adds">
-<button type="button" data-add="income" disabled>Add income</button>
-<button type="button" data-add="clinic" disabled>Add clinic expense</button>
-<button type="button" data-add="personal" disabled>Add personal expense</button>
+<div class="adds" id="adds">
+<button type="button" data-add="income" disabled>Add Income</button>
+<button type="button" data-add="clinic" disabled>Clinic Expenses</button>
+<button type="button" data-add="personal" disabled>Personal Expenses</button>
 </div>
 <div id="entries"></div>
 </section>
@@ -440,7 +446,14 @@ function load(){if(loading)return;loading=true;
 $('refresh').onclick=()=>{load();toast('Refreshing…')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api&&$('connect').hidden)load()});
 setKind('income');$('viewDate').value=$('date').value=today();$('month').value=today().slice(0,7);
-function showConnect(on){$('connect').hidden=!on;document.querySelectorAll('main,nav,.tops').forEach(e=>e.style.display=on?'none':'')}
+const phone=matchMedia('(max-width:620px)'),adds=$('adds'),addsHome=$('entries');
+function placeAdds(){
+ if(phone.matches)document.querySelector('.tops').after(adds);else addsHome.before(adds);
+ adds.style.display=!$('connect').hidden||(phone.matches&&tab!=='today')?'none':''}
+phone.addEventListener('change',placeAdds);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',placeAdds));
+$('days').addEventListener('click',()=>setTimeout(placeAdds));
+function showConnect(on){$('connect').hidden=!on;document.querySelectorAll('main,nav,.tops').forEach(e=>e.style.display=on?'none':'');placeAdds()}
 $('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').value.trim(),key=$('apiKey').value;
  if(!goodUrl(url)){$('msg').textContent='Paste the Web app URL that ends with /exec.';return}
  if(!key){$('msg').textContent='Type your secret key.';return}
@@ -448,6 +461,7 @@ $('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').v
  try{const st=await server('getData');try{localStorage.setItem(STORE,JSON.stringify(api))}catch(e){}apply(st);$('msg').textContent='';$('apiKey').value='';showConnect(false);render()}
  catch(e){api=null;$('msg').textContent=e.message}};
 $('disconnect').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
+placeAdds();
 if(api&&goodUrl(api.url))load();else{api=null;showConnect(true)}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
