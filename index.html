@@ -5,6 +5,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14293f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cash Book">
 <title>Clinic cash book</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -444,5 +450,6 @@ $('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').v
 $('disconnect').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
 if(api&&goodUrl(api.url))load();else{api=null;showConnect(true)}
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
