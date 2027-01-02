@@ -428,7 +428,8 @@ async function server(fn,...args){
  catch(e){throw new Error('Could not reach your Google script. Check the internet, the URL and that access is set to Anyone.')}
  if(!out.ok)throw new Error(out.error);return out.data}
 function apply(st){months=st.months;cfg=st.cfg;readyM=readyC=true;
- $('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=st.sheetUrl}
+ $('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=st.sheetUrl;
+ try{localStorage.setItem(STORE+'Data',JSON.stringify(st))}catch(e){}}
 function write(fn){const p=queue.then(fn).then(st=>{apply(st);$('msg').textContent='';render();return true},e=>{$('msg').textContent='Not saved. '+(e&&e.message||'Check your internet and try again.');render();return false});queue=p;return p}
 const patch=(date,id,value)=>value?server('saveEntry',{id,...value}):server('deleteEntry',id);
 function saveCfg(p){
@@ -566,9 +567,12 @@ $('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').v
  api={url,key};$('msg').textContent='Connecting…';
  try{const st=await server('getData');try{localStorage.setItem(STORE,JSON.stringify(api))}catch(e){}apply(st);$('msg').textContent='';$('apiKey').value='';showConnect(false);render()}
  catch(e){api=null;$('msg').textContent=e.message}};
-$('disconnect').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
+$('disconnect').onclick=()=>{try{localStorage.removeItem(STORE);localStorage.removeItem(STORE+'Data')}catch(e){}location.reload()};
 placeAdds();
-if(api&&goodUrl(api.url))load();else{api=null;showConnect(true)}
+if(api&&goodUrl(api.url)){
+ /* show the last saved copy at once, then replace it with fresh data from the sheet */
+ try{const old=JSON.parse(localStorage.getItem(STORE+'Data'));if(old){apply(old);render();$('msg').textContent='Updating…'}}catch(e){}
+ load()}else{api=null;showConnect(true)}
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
