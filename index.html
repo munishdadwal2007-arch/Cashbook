@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14293f">
+<meta name="theme-color" content="#f8cb46">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -157,6 +157,21 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
  .wrap>.adds{flex-direction:column;flex-wrap:nowrap;padding:0;border:0;gap:8px;margin-bottom:8px}
  .wrap>.adds button{flex:none;width:100%;min-height:44px;font-size:.95rem}
 }
+/* bright grocery-app style: yellow header, green actions, rounded white cards (light only) */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#f4f6fb;--card:#fff;--ink:#1f1f1f;--mute:#5f6368;--line:#e8e8e8;--soft:#fafafa;--bar:#f8cb46;--brand:#0c831f;--onbrand:#fff;--good:#0c831f;--bad:#c93a2e;--s1:#0c831f;--s2:#d98e00;--neg:#d64535;color-scheme:light}
+.appbar{color:#1f1f1f}h1{font-weight:800;font-size:1.15rem}.appbar div{min-height:52px}
+nav button{color:#4a4120}nav button[aria-current="page"]{background:#fff;color:#1f1f1f}
+button{border-radius:8px;font-weight:700}
+.panel,.strip,.tops .hero{border-radius:12px;border-color:var(--line);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tops .hero{border-left-width:1px}.tops .godbox{background:#fff8e1;border-color:#f8cb46}
+h2{background:#fff;font-weight:800;font-size:.9rem;color:var(--ink)}
+.line.total{background:#f0faf2;border-top:1px solid #bfe3c6}
+.adds button,.primary{border-radius:10px;font-weight:800}
+.adds button:not(:first-child){background:#f7fff9;border:1.5px solid var(--brand);color:var(--brand)}
+.godbox button,.chips button{border-color:var(--brand);color:var(--brand);background:#f7fff9}
+.stepper input,.stepper button,.f input{border-radius:10px}
+dialog{border-radius:16px}
+@media (max-width:620px){nav button{color:var(--mute)}nav button[aria-current="page"]{background:none;color:var(--brand)}}
 </style>
 </head>
 <body>
