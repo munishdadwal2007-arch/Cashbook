@@ -172,10 +172,9 @@ h2{background:#fff;font-weight:800;font-size:.9rem;color:var(--ink)}
 .stepper input,.stepper button,.f input{border-radius:10px}
 dialog{border-radius:16px}
 /* committee box */
-.tops .combox{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;padding:6px 10px}
-.combox .cap{margin-right:auto}.combox b{font-size:1.15rem}.combox small{display:flex;flex-wrap:wrap;gap:0 12px;width:100%;font-size:.75rem;color:var(--mute)}
+.combox{display:flex;background:var(--card);border:1px solid var(--line);flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;padding:6px 10px}
+.combox .cap{margin-right:auto;font-weight:800}.combox b{font-size:1.15rem}.combox small{display:flex;flex-wrap:wrap;gap:0 12px;width:100%;font-size:.75rem;color:var(--mute)}
 .combox small:empty{display:none}.combox button{padding:2px 10px;font-size:.78rem;border-color:var(--brand);color:var(--brand);background:#f7fff9}
-@media (max-width:620px){.tops .combox small{display:flex}}
 .comrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.comrow:first-child{border-top:0}
 .comrow>div{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}.comrow small{grid-column:1;color:var(--mute)}.comrow button{grid-column:2;grid-row:1/3}
 .chips button[aria-pressed="true"]{background:var(--brand);color:var(--onbrand)}
@@ -196,7 +195,6 @@ dialog{border-radius:16px}
 <div class="tops">
 <div class="hero" aria-live="polite"><div><span class="cap">Net balance carried forward</span><small id="balanceNote">Loading your records</small></div><b id="balance">…</b></div>
 <div class="hero godbox" aria-live="polite"><span class="cap">Dasbandh 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
-<div class="hero combox" aria-live="polite"><span class="cap">Committee still to pay</span><b id="comLeft">…</b><button type="button" id="comOpen">Open</button><small id="comNote"></small></div>
 </div>
 <div id="msg" class="msg" role="status"></div>
 <section class="panel narrow" id="connect" hidden><h2>Connect to your Google Sheet</h2>
@@ -217,6 +215,7 @@ dialog{border-radius:16px}
 </section>
 <section class="panel" id="weekPanel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
+<div>
 <section class="panel"><h2>Entries</h2>
 <div class="adds" id="adds">
 <button type="button" data-add="personal" disabled>Expenses</button>
@@ -224,6 +223,8 @@ dialog{border-radius:16px}
 </div>
 <div id="entries"></div>
 </section>
+<div class="panel combox" aria-live="polite"><span class="cap">Committee still to pay</span><b id="comLeft">…</b><button type="button" id="comOpen">Open</button><small id="comNote"></small></div>
+</div>
 </div>
 </main>
 
