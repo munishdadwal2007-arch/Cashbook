@@ -250,7 +250,7 @@ dialog{border-radius:16px}
 <p class="note">Everything is saved in your Google Sheet.</p>
 <p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
 <button type="button" id="refresh" style="margin-top:8px">Refresh</button> <button type="button" id="disconnect" style="margin-top:8px">Disconnect this device</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Home expenses do not reduce profit.</p></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Home expenses do not reduce profit, but they do reduce the top balance and the closing balance.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
@@ -316,7 +316,7 @@ function byDay(list){const o={};for(const e of list){const d=o[e.date]||(o[e.dat
   d.god=month[k]>0?Math.round(run[k]*.05)-Math.round(before*.05):0;d.profit=gross-d.god}
  return o}
 const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k];return t},{income:0,clinic:0,personal:0,profit:0,god:0});
-const net=t=>t.profit; /* profit is already after Dasbandh */
+const net=t=>t.profit-t.personal; /* running balance: profit (already after Dasbandh) minus home expenses */
 
 function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic],['Less: Dasbandh 5%',t.god]].map(([l,v])=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v)));return r}))}
 function headline(label,num,p,word){$(label).textContent=word+(p<0?' loss':' profit');$(num).textContent=money(p);$(num).className=tone(p)}
@@ -366,7 +366,7 @@ function render(){
  const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0,aside=cfg.aside||{};
  const bal=opening+net(total(Object.values(days)));
  $('balance').textContent=money(bal);
- $('balanceNote').textContent=(bal<0?'Overall loss':'Overall profit')+' across all months';
+ $('balanceNote').textContent=(bal<0?'Overall loss':'Overall balance')+', after home expenses';
  if(document.activeElement!==$('opening'))$('opening').value=opening?opening/100:'';
 
  const date=$('viewDate').value||today(),d=days[date]||total([]);
