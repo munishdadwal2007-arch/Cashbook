@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clinic cash book</title>
-<meta name="claude:search" content="A cash book for a clinic. Enter daily income and clinic or personal expenses, and see day and month totals, profit or loss, a 5% amount set aside for God, and the balance carried forward month to month.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* accounting-app layout: header bar, balance strip, statement beside ledger */
@@ -142,7 +141,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 @media (min-width:820px){.tables.two{grid-template-columns:1fr 1fr}th,td{height:22px;padding:0 8px}}
 @media (max-width:620px){nav{padding-top:3px}nav button{padding:3px 0}.wrap{padding-left:8px;padding-right:8px;padding-bottom:60px}
  .hero small{display:none}#toast{bottom:60px}th,td{height:18px;padding:0 4px}.views button{height:26px;padding:0 10px;font-size:.78rem}.bartop{gap:6px}.bartop .stepper{margin-bottom:0}.views{margin-bottom:6px}.strip div{padding:3px 6px}}
-/* God's 5% running balance */
+/* Dasbandh 5% running balance */
 .tops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .tops .hero{margin:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}
 .hero.godbox b{color:var(--ink)}
@@ -163,7 +162,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div class="wrap">
 <div class="tops">
 <div class="hero" aria-live="polite"><div><span class="cap">Net balance carried forward</span><small id="balanceNote">Loading your records</small></div><b id="balance">…</b></div>
-<div class="hero godbox" aria-live="polite"><span class="cap">God's 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
+<div class="hero godbox" aria-live="polite"><span class="cap">Dasbandh 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
 </div>
 <div id="msg" class="msg" role="status"></div>
 
@@ -175,7 +174,6 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div id="dayTrio"></div>
 <div class="line total"><span id="dayLabel">Profit</span><b id="dayProfit">₹0</b></div>
 <div class="line"><span>Personal expense</span><b id="dayPersonal" class="exp">₹0</b></div>
-<div class="line"><span>God's 5%<small>of the day's profit</small></span><b id="dayGod">₹0</b></div>
 </section>
 <section class="panel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
@@ -203,26 +201,26 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 </main>
 
 <main id="tab-settings" class="narrow" hidden>
+<section class="panel"><h2>Google Sheet connection</h2>
+<form id="connect" class="pad" novalidate>
+<label class="f">Apps Script web app link (ends with /exec)<input type="url" id="apiUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label class="f" style="margin-top:8px">Secret key<input type="password" id="apiKey" autocomplete="off"></label>
+<button class="primary" style="margin-top:10px">Connect</button> <button type="button" id="forget" hidden>Disconnect this device</button>
+<p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
+</form></section>
 <section class="panel"><h2>Opening balance</h2>
 <form id="settings" class="pad" novalidate>
 <label class="f">Old balance before using this app (₹, use minus for loss)<input type="number" id="opening" step="any" placeholder="0"></label>
 <button class="primary" id="saveOpening" style="margin-top:10px" disabled>Save balance</button>
-<label class="check"><input type="checkbox" id="deduct" disabled>Subtract God's 5% from net balance</label>
 </form></section>
-<section class="panel"><h2>Google Sheets</h2><div class="pad">
-<form id="sheetForm" novalidate><label class="f">Paste the link of your Google Sheet<input type="text" id="sheetLink" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></label>
-<button class="primary" id="sheetSave" style="margin-top:8px" disabled>Connect sheet</button> <button type="button" id="syncNow" hidden>Sync now</button></form>
-<p class="note" id="sheetStatus" role="status" style="margin-top:8px">Not connected. Open sheets.new to make a blank sheet, copy its link and paste it here.</p>
-<p class="note" id="sheetOpen" hidden><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
-</div></section>
-<section class="panel" id="exportCard" hidden><h2>Backup</h2><div class="pad"><button type="button" id="export">Download backup (CSV)</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Profit = Income − Clinic expenses. Personal expenses do not reduce profit. God's 5% is counted on each day's profit; a loss day counts as ₹0.</p></div></section>
+<section class="panel" id="exportCard"><h2>Backup</h2><div class="pad"><button type="button" id="export">Download backup (CSV)</button></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. The 5% is counted on the whole month's saving (a loss month counts as ₹0). Personal expenses do not reduce profit.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
 <dialog id="keepSheet" aria-labelledby="keepTitle">
 <form id="keepForm" novalidate>
-<div class="sheethead"><h2 id="keepTitle">God's 5% cash</h2><button type="button" id="keepClose">Close</button></div>
+<div class="sheethead"><h2 id="keepTitle">Dasbandh 5% cash</h2><button type="button" id="keepClose">Close</button></div>
 <div class="strip" id="keepStrip" style="grid-template-columns:repeat(3,1fr);margin:0"></div>
 <label class="f">Cash kept now (₹)<input type="number" id="keepAmount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
 <div class="chips"><button type="button" id="keepAll">Fill full balance</button></div>
@@ -256,20 +254,22 @@ const monthName=m=>nice(m+'-01',{month:'long',year:'numeric'});
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
 const SUGGEST={income:['OPD / Consultation','Medicine sale','Procedure'],clinic:['Electricity bill','Medicines','Dispensing bottles','Paper bags','Stationery','Staff salary','Clinic rent'],personal:['Home','Grocery','Petrol','Food','School fees']};
 const NAMES={income:'Income',clinic:'Clinic expense',personal:'Personal expense'};
-let db=null,downloads=null,months={},cfg={},cfgExists=false,readyM=false,readyC=false,kind='income',editing=null,armed=null,busy=false,tab='today',view='days',armedKeep=null;
+let months={},cfg={},cfgExists=false,readyM=false,readyC=false,kind='income',editing=null,armed=null,busy=false,tab='today',view='days',armedKeep=null;
 
 const items=()=>Object.values(months).flatMap(m=>Object.entries(m.items||{}).filter(([,v])=>v).map(([id,v])=>({id,...v})));
-function byDay(list){const o={};for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
- for(const d of Object.values(o)){d.profit=d.income-d.clinic;d.god=d.profit>0?Math.round(d.profit*.05):0}return o}
-const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k];return t},{income:0,clinic:0,personal:0,profit:0,god:0});
-const net=t=>t.profit-(cfg.deduct?t.god:0);
-
-function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic]].map(([l,v],i)=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v),i?'exp':'inc'));return r}))}
+function byDay(list){const o={},month={},run={};
+ for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
+ for(const [date,d] of Object.entries(o))month[date.slice(0,7)]=(month[date.slice(0,7)]||0)+d.income-d.clinic;
+ for(const date of Object.keys(o).sort()){const d=o[date],k=date.slice(0,7),gross=d.income-d.clinic,before=run[k]||0;run[k]=before+gross;
+  d.god=month[k]>0?Math.round(run[k]*.05)-Math.round(before*.05):0;d.profit=gross-d.god}
+ return o}
+const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k]||0;return t},{income:0,clinic:0,personal:0,profit:0,god:0});
+const net=t=>t.profit;
+function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic],['Less: Dasbandh 5%',t.god]].map(([l,v],i)=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v),i?'exp':'inc'));return r}))}
 function headline(label,num,p,word){$(label).textContent=word+(p<0?' loss':' profit');$(num).textContent=money(p);$(num).className=tone(p)}
 /* kept cash = separate entries, plus days that were ticked in the earlier version */
 function keptState(days){
- const list=[...Object.entries(cfg.kept||{}).filter(([,v])=>v).map(([id,v])=>({key:id,date:v.date,paise:v.paise,at:v.at,remove:{kept:{[id]:null}}})),
-  ...Object.entries(cfg.aside||{}).filter(([,v])=>v).map(([d,v])=>({key:d,date:d,paise:v,at:0,remove:{aside:{[d]:0}}}))].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+ const list=Object.entries(cfg.kept||{}).map(([id,v])=>({key:id,date:v.date,paise:v.paise,at:v.at,remove:{kept:{[id]:null}}})).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
  const due=total(Object.values(days)).god,kept=list.reduce((t,x)=>t+x.paise,0);return {due,kept,left:due-kept,list}}
 
 const short=p=>{const v=Math.abs(p)/100,f=(n,u)=>+n.toFixed(1)+u;return (p<0?'−':'')+(v>=1e5?f(v/1e5,'L'):v>=1e3?f(v/1e3,'k'):Math.round(v))};
@@ -304,62 +304,23 @@ function drawCharts(all,days,date,m){
  $('catChart').replaceChildren(...(list.length?list.map(c=>{const r=el('div',null,'cat'),t=el('div'),i=el('i');t.append(el('span',c.name),el('b',money(c.paise)));i.style.width=c.paise/max*100+'%';r.append(t,i);return r}):[el('div','No clinic expenses this month.','scale')]));
 }
 
-/* Google Sheets copy: the app's own storage stays the source; four "App …" tabs are rewritten after changes */
-let mcp=null,syncing=false,syncTimer=null,failedSig=null;
-const SHEETS='Google Sheets';
-const txt=v=>/^[=+\-@]/.test(v)?"'"+v:v;
-function sheetTabs(){
- const all=items().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at),days=byDay(all),dates=Object.keys(days).sort(),r=p=>p/100;
- let bal=cfg.opening||0;const monthly=[...new Set(dates.map(d=>d.slice(0,7)))].map(m=>{const t=total(dates.filter(d=>d.startsWith(m)).map(d=>days[d]));bal+=net(t);return [m,r(t.income),r(t.clinic),r(t.personal),r(t.profit),r(t.god),r(bal)]});
- const k=keptState(days);
- return [['App Entries',[['Date','Type','Details','Amount'],...all.map(e=>[e.date,NAMES[e.kind],txt(e.note),r(e.paise)])]],
-  ['App Daily',[['Date','Income','Clinic expense','Personal expense','Profit / Loss',"God's 5%"],...dates.map(d=>{const x=days[d];return [d,r(x.income),r(x.clinic),r(x.personal),r(x.profit),r(x.god)]})]],
-  ['App Monthly',[['Month','Income','Clinic expense','Personal expense','Profit / Loss',"God's 5%",'Closing balance'],['Old balance','','','','','',r(cfg.opening||0)],...monthly]],
-  ['App God Cash',[['Date','Cash kept'],...k.list.slice().reverse().map(x=>[x.date,r(x.paise)]),['Total 5%',r(k.due)],['Kept so far',r(k.kept)],['Still to keep',r(k.left)]]]]}
-const sigOf=t=>{const j=JSON.stringify(t);let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)+'.'+j.length};
-const status=t=>$('sheetStatus').textContent=t;
-const WHY={needs_reauth:'Reconnect Google Sheets in your Claude connector settings, then press Sync now.',server_not_connected:'Google Sheets is not connected to this Claude account. Connect it in Claude settings, then press Sync now.',approval_required:'Allow Google Sheets access when asked, then press Sync now.',blocked_by_policy:'Your account does not allow this Google Sheets action.'};
-async function sync(){
- if(syncing||!mcp||!cfg.sheetId)return;syncing=true;const id=cfg.sheetId,tabs=sheetTabs(),sig=sigOf(tabs);status('Saving to Google Sheets…');
- try{
-  for(const [title,rows] of tabs){
-   try{await mcp.callTool(SHEETS,'update_spreadsheet',{spreadsheetId:id,requests:[{addSheet:{properties:{title,gridProperties:{rowCount:20000,columnCount:8}}}}]})}
-   catch(e){if(e.code!=='tool_error'||!/already exists/i.test(e.message))throw e}
-   await mcp.callTool(SHEETS,'update_values',{spreadsheetId:id,range:"'"+title+"'!A1",values:rows});
-   await mcp.callTool(SHEETS,'batch_clear_values',{spreadsheetId:id,ranges:["'"+title+"'!A"+(rows.length+1)+":H20000"]});
-  }
-  failedSig=null;await write(()=>saveCfg({sheetSig:sig}));status('All data saved to Google Sheets.');
- }catch(e){failedSig=sig;const why=WHY[e.code]||'Google Sheets could not be updated'+(e.message?': '+e.message:'.');status('Not saved to Sheets. '+why+' Your data is still safe in the app.');toast('Google Sheet not updated')}
- syncing=false;render()}
-function sheetUi(){
- const id=cfg.sheetId,link=$('sheetOpen');
- $('sheetSave').disabled=!mcp;$('syncNow').hidden=!id||!mcp;$('syncNow').disabled=syncing;link.hidden=!id;
- if(!id)return;
- link.firstElementChild.href='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit';
- if(!mcp){status('Google Sheets is not available in this view.');return}
- const sig=sigOf(sheetTabs());
- if(sig===cfg.sheetSig){if(!syncing)status('All data saved to Google Sheets.');return}
- if(sig!==failedSig&&!syncing){clearTimeout(syncTimer);syncTimer=setTimeout(sync,2000);status('Changes waiting to be saved to Google Sheets…')}}
-
 function render(){
  const ready=readyM&&readyC;
- $('save').disabled=!ready||busy;$('saveOpening').disabled=$('deduct').disabled=!ready;
+ $('save').disabled=!ready||busy;$('saveOpening').disabled=!ready;
  document.querySelectorAll('[data-add]').forEach(b=>b.disabled=!ready);
  if(!ready)return;
- const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0,aside=cfg.aside||{};
+ const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0;
  const bal=opening+net(total(Object.values(days)));
  $('balance').textContent=money(bal);
  $('balanceNote').textContent=(bal<0?'Overall loss':'Overall profit')+' across all months';
- $('deduct').checked=!!cfg.deduct;
  if(document.activeElement!==$('opening'))$('opening').value=opening?opening/100:'';
 
  const date=$('viewDate').value||today(),d=days[date]||total([]);
  headline('dayLabel','dayProfit',d.profit,date===today()?"Today's":nice(date,{day:'numeric',month:'short'}));
  trio($('dayTrio'),d);$('dayPersonal').textContent=money(d.personal);
- $('dayGod').textContent=money(d.god||0);
  const k=keptState(days);
  $('godLeft').textContent=money(Math.abs(k.left));
- document.querySelector('.godbox .cap').textContent=k.left<0?"God's 5% kept extra":"God's 5% still to keep";
+ document.querySelector('.godbox .cap').textContent=k.left<0?"Dasbandh 5% kept extra":"Dasbandh 5% still to keep";
  $('godNote').textContent='Total '+money(k.due)+' · Kept '+money(k.kept);
  $('keepOpen').disabled=false;
  $('keepStrip').replaceChildren(...[['Total 5%',k.due],['Kept so far',k.kept],[k.left<0?'Extra kept':'Still to keep',Math.abs(k.left)]].map(([l,v])=>{const c=el('div',l);c.append(el('b',money(v)));return c}));
@@ -377,9 +338,8 @@ function render(){
  const m=$('month').value||today().slice(0,7);
  const inMonth=dates.filter(x=>x.startsWith(m)),t=total(inMonth.map(x=>days[x]));
  const before=opening+net(total(dates.filter(x=>x<m+'-00').map(x=>days[x])));
- $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income,'inc'],['Clinic exp.',t.clinic,'exp'],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal,'exp'],['After personal',t.profit-t.personal,1],["God's 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c===1?tone(v):c||''));return d}));
+ $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income,'inc'],['Clinic exp.',t.clinic,'exp'],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal,'exp'],['After personal',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c===1?tone(v):c||''));return d}));
  drawCharts(all,days,date,m);
- sheetUi();
  $('monthPending').textContent=inMonth.length?'Amounts in ₹. Tap a date to open that day.':'';
  const num=p=>(p<0?'−':'')+(Math.abs(p)/100).toLocaleString('en-IN',{maximumFractionDigits:0});
  const short2=x=>nice(x,{day:'numeric',month:'short'});
@@ -399,24 +359,35 @@ function render(){
  if(spent.length)split($('expenses'),spent,expRow,['Date','Spent on','Type','Amount'],['Total','','',money(t.clinic+t.personal)],[1,2]);else none($('expenses'));
 }
 
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let api={url:store.get('cb_url'),key:store.get('cb_key')},newId='';
+const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+async function call(fn,...args){
+ const r=await fetch(api.url,{method:'POST',body:JSON.stringify({key:api.key,fn,args}),signal:AbortSignal.timeout(45000)});
+ const out=await r.json();if(!out.ok)throw new Error(out.error);apply(out.data)}
+function apply(d){months=d.months||{};cfg=d.cfg||{};readyM=readyC=true;
+ if(/^https:\/\/docs\.google\.com\//.test(d.sheetUrl||'')){$('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=d.sheetUrl}
+ render()}
 let queue=Promise.resolve();
-function write(fn){const p=queue.then(fn).then(()=>{$('msg').textContent='';return true},e=>{$('msg').textContent='Not saved ('+(e&&e.code||'error')+'). Check your internet and try again.';render();return false});queue=p;return p}
-function patch(date,id,value){const key=date.slice(0,7),ref=db.doc('months/'+key);return months[key]?ref.update({items:{[id]:value}}):ref.set({items:{[id]:value}})}
-function saveCfg(p){const ref=db.doc('config/main');return cfgExists?ref.update(p):ref.set(p)}
+function write(fn){const p=queue.then(fn).then(()=>{$('msg').textContent='';return true},e=>{$('msg').textContent='Not done: '+(e.message||'error')+'. Check your internet and try again.';render();return false});queue=p;return p}
+function patch(date,id,value){return value?call('saveEntry',{id,...value}):call('deleteEntry',id)}
+function saveCfg(p){if('opening' in p)return call('saveSetting','opening',p.opening);
+ const [id,v]=Object.entries(p.kept)[0];return v?call('saveKept',{id,...v}):call('deleteKept',id)}
 
 function setKind(k){kind=k;$('form').dataset.type=k;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));
  $('noteLabel').textContent=k==='income'?'Details (optional)':'Spent on';
  $('note').placeholder=k==='income'?'e.g. OPD':'e.g. '+SUGGEST[k][0];
  $('chips').replaceChildren(...SUGGEST[k].map(v=>{const o=el('button',v);o.type='button';o.onclick=()=>$('note').value=v;return o}))}
 function openSheet(){$('formMsg').textContent='';$('formTitle').textContent=editing?'Edit entry':'Add entry';$('del').hidden=!editing;armed=null;$('del').textContent='Delete this entry';if(!$('sheet').open)$('sheet').showModal()}
-function startAdd(k){editing=null;$('amount').value='';$('note').value='';$('date').value=$('viewDate').value||today();setKind(k);openSheet();$('amount').focus()}
+function startAdd(k){editing=null;newId=makeId();$('amount').value='';$('note').value='';$('date').value=$('viewDate').value||today();setKind(k);openSheet();$('amount').focus()}
 function startEdit(e){editing=e;setKind(e.kind);$('date').value=e.date;$('amount').value=e.paise/100;$('note').value=e.note;openSheet()}
 function reset(){editing=null;$('amount').value='';$('note').value='';$('sheet').close()}
 let toastTimer;function toast(t){$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
 function showTab(t){tab=t;['today','month','settings'].forEach(n=>$('tab-'+n).hidden=n!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);render()}
 
 const openKeep=()=>{$('keepMsg').textContent='';armedKeep=null;render();if(!$('keepSheet').open)$('keepSheet').showModal()};
-$('keepOpen').onclick=()=>{$('keepAmount').value='';$('keepDate').value=today();openKeep()};
+$('keepOpen').onclick=()=>{$('keepAmount').value='';$('keepDate').value=today();keepId=makeId();openKeep()};
+let keepId='';
 $('keepClose').onclick=()=>$('keepSheet').close();
 $('keepAll').onclick=()=>{const left=keptState(byDay(items())).left;$('keepAmount').value=left>0?left/100:''};
 $('keepForm').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)return;
@@ -424,7 +395,7 @@ $('keepForm').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)
  if(!(paise>0))return say('Enter an amount more than 0.');
  if(!date)return say('Choose a date.');
  say('');busy=true;$('keepSave').disabled=true;
- const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),ok=await write(()=>saveCfg({kept:{[id]:{date,paise,at:Date.now()}}}));
+ const id=keepId,ok=await write(()=>saveCfg({kept:{[id]:{date,paise,at:Date.now()}}}));
  busy=false;$('keepSave').disabled=false;if(ok){$('keepAmount').value='';$('keepSheet').close();toast('Saved')}else say($('msg').textContent);render()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>startAdd(b.dataset.add));
@@ -442,46 +413,36 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)retu
  if(!(paise>0))return say('Enter an amount more than 0.');
  if(kind!=='income'&&!note)return say('Write where the money was spent.');
  if(!date)return say('Choose a date.');
- const old=editing,id=old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const old=editing,id=old?old.id:newId;
  const entry={date,kind,paise,note,at:old?old.at:Date.now()};
  say('');busy=true;render();
- const ok=await write(async()=>{await patch(date,id,entry);if(old&&old.date.slice(0,7)!==date.slice(0,7))await patch(old.date,id,null)});
+ const ok=await write(()=>patch(date,id,entry));
  busy=false;if(ok){reset();$('viewDate').value=date;$('month').value=date.slice(0,7);toast('Saved')}else say($('msg').textContent);render()};
 $('settings').onsubmit=ev=>{ev.preventDefault();if(!readyC)return;const v=Math.round(parseFloat($('opening').value||0)*100);$('opening').blur();write(()=>saveCfg({opening:v})).then(ok=>ok&&toast('Balance saved'))};
-$('deduct').onchange=()=>{const on=$('deduct').checked;write(()=>saveCfg({deduct:on}))};
 $('viewDate').onchange=()=>{if(!$('viewDate').value)$('viewDate').value=today();$('month').value=$('viewDate').value.slice(0,7);render()};
 const stepDay=n=>{const d=new Date(($('viewDate').value||today())+'T12:00');d.setDate(d.getDate()+n);$('viewDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('viewDate').onchange()};
 $('dprev').onclick=()=>stepDay(-1);$('dnext').onclick=()=>stepDay(1);
 $('month').onchange=render;
 const step=n=>{const [y,m]=($('month').value||today().slice(0,7)).split('-').map(Number),d=new Date(y,m-1+n,1);$('month').value=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('sheetForm').onsubmit=ev=>{ev.preventDefault();if(!mcp||!readyC)return;const v=$('sheetLink').value.trim(),m=v.match(/\/d\/([\w-]{20,})/)||v.match(/^([\w-]{30,})$/);
- if(!m){status('That is not a Google Sheet link. Copy the full link from the address bar.');return}
- failedSig=null;write(()=>saveCfg({sheetId:m[1],sheetSig:''})).then(ok=>{if(ok){$('sheetLink').value='';render()}})};
-$('syncNow').onclick=()=>{failedSig=null;clearTimeout(syncTimer);sync()};
 $('export').onclick=async()=>{
  const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
- const rows=[['Date','Type','Amount','Details'],...items().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,NAMES[e.kind],e.paise/100,q(e.note)]),...keptState({}).list.map(x=>[x.date,"God's 5% cash kept",x.paise/100,'']),['','Old balance',(cfg.opening||0)/100,'']];
- try{await downloads.save({filename:'clinic-cash-book-'+today()+'.csv',data:rows.map(r=>r.join(',')).join('\n')})}catch(e){}};
+ const rows=[['Date','Type','Amount','Details'],...items().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,NAMES[e.kind],e.paise/100,q(e.note)]),...keptState({}).list.map(x=>[x.date,"Dasbandh 5% cash kept",x.paise/100,'']),['','Old balance',(cfg.opening||0)/100,'']];
+ const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='clinic-cash-book-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 setKind('income');$('viewDate').value=$('date').value=today();$('month').value=today().slice(0,7);
-const restore=s=>{if(!s||!s.viewDate)return;$('viewDate').value=s.viewDate;$('month').value=s.month;showTab(s.tab);showView(s.view||'days');if(s.keepOpen){$('keepAmount').value=s.keepAmount;$('keepDate').value=s.keepDate;$('keepSheet').showModal()}
- if(s.open){editing=s.editing;setKind(s.kind);$('date').value=s.date;$('amount').value=s.amount;$('note').value=s.note;openSheet()}};
-window.claude?.hot?.snapshot?.(()=>({keepOpen:$('keepSheet').open,keepAmount:$('keepAmount').value,keepDate:$('keepDate').value,tab,view,viewDate:$('viewDate').value,month:$('month').value,open:$('sheet').open,editing,kind,date:$('date').value,amount:$('amount').value,note:$('note').value}));
-window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
-
-function fail(text){$('msg').textContent=text;$('balanceNote').textContent='Records not loaded'}
-(async()=>{
- db=window.claude?await window.claude.use('db'):null;
- if(!db){fail('Saving is not available in this view. Open the app from your Claude account while signed in.');return}
- const slow=setTimeout(()=>fail('Still trying to reach your saved records. Check your internet.'),10000);
- const got=()=>{if(readyM&&readyC){clearTimeout(slow);$('msg').textContent=''}render()};
- const err=()=>fail('Could not load your records. Reopen the app.');
- db.collection('months').onSnapshot(s=>{months={};s.docs.forEach(d=>months[d.id]=d.data());if(!s.metadata.fromCache)readyM=true;got()},err);
- db.doc('config/main').onSnapshot(s=>{cfgExists=s.exists;cfg=s.data()||{};if(!s.metadata.fromCache)readyC=true;got()},err);
- window.claude.use('mcp').then(x=>{mcp=x;render()});
- downloads=await window.claude.use('downloads');if(downloads)$('exportCard').hidden=false;
-})();
+const load=()=>write(()=>call('getData'));
+function connected(){$('forget').hidden=!api.url;$('apiUrl').value=api.url}
+$('connect').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').value.trim(),key=$('apiKey').value||api.key,say=t=>$('msg').textContent=t;
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url))return say('Paste the web app link that starts with https://script.google.com and ends with /exec.');
+ if(!key)return say('Enter your secret key.');
+ api={url,key};readyM=readyC=false;render();say('Connecting…');
+ if(await load()){store.set('cb_url',url);store.set('cb_key',key);$('apiKey').value='';connected();toast('Connected');showTab('today')}};
+$('forget').onclick=()=>{store.set('cb_url','');store.set('cb_key','');location.reload()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api.url&&readyM&&!$('sheet').open&&!$('keepSheet').open)load()});
+connected();
+if(api.url&&api.key){$('balanceNote').textContent='Loading your records';load().then(ok=>{if(!ok)$('balanceNote').textContent='Records not loaded'})}
+else{showTab('settings');$('balanceNote').textContent='Not connected';$('msg').textContent='Connect your Google Sheet to start.'}
 </script>
 </body>
 </html>
