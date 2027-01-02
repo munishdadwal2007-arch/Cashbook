@@ -427,15 +427,38 @@ async function server(fn,...args){
  try{const res=await fetch(api.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:api.key,fn,args})});out=await res.json()}
  catch(e){throw new Error('Could not reach your Google script. Check the internet, the URL and that access is set to Anyone.')}
  if(!out.ok)throw new Error(out.error);return out.data}
-function apply(st){months=st.months;cfg=st.cfg;readyM=readyC=true;
- $('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=st.sheetUrl;
- try{localStorage.setItem(STORE+'Data',JSON.stringify(st))}catch(e){}}
-function write(fn){const p=queue.then(fn).then(st=>{apply(st);$('msg').textContent='';render();return true},e=>{$('msg').textContent='Not saved. '+(e&&e.message||'Check your internet and try again.');render();return false});queue=p;return p}
-const patch=(date,id,value)=>value?server('saveEntry',{id,...value}):server('deleteEntry',id);
+/* Saving is shown at once. The change waits in this "outbox" until the Google Sheet has it, even if the app is closed. */
+let outbox=[];try{outbox=JSON.parse(localStorage.getItem(STORE+'Outbox'))||[]}catch(e){}
+const keepOutbox=()=>{try{localStorage.setItem(STORE+'Outbox',JSON.stringify(outbox))}catch(e){}};
+function applyLocal({fn,args}){
+ const [a,b]=args;
+ if(fn==='saveEntry'||fn==='deleteEntry'){const id=fn==='saveEntry'?a.id:a;for(const m of Object.values(months))delete m.items[id];
+  if(fn==='saveEntry'){const {id:_,...v}=a,k=v.date.slice(0,7);(months[k]||(months[k]={items:{}})).items[id]=v}}
+ else if(fn==='saveKept'||fn==='saveCommittee'){const {id,...v}=a,k=fn==='saveKept'?'kept':'committee';(cfg[k]||(cfg[k]={}))[id]=v}
+ else if(fn==='deleteKept'||fn==='deleteCommittee'){const k=fn==='deleteKept'?'kept':'committee';if(cfg[k])delete cfg[k][a]}
+ else if(fn==='saveSetting')cfg[a]=b}
+function apply(st){
+ try{localStorage.setItem(STORE+'Data',JSON.stringify(st))}catch(e){}
+ months=st.months;cfg=st.cfg;readyM=readyC=true;outbox.forEach(applyLocal);
+ $('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=st.sheetUrl}
+const waiting=()=>outbox.length+(outbox.length===1?' change':' changes')+' waiting to reach Google Sheet';
+let retry;
+async function drain(){
+ clearTimeout(retry);
+ while(outbox.length&&api){
+  const op=outbox[0];
+  try{const st=await server(op.fn,...op.args);outbox.shift();keepOutbox();apply(st);$('msg').textContent=outbox.length?waiting()+'…':'';render()}
+  catch(e){
+   if(/^(Invalid|Unknown)/.test(e.message)){outbox.shift();keepOutbox();$('msg').textContent='Not saved. '+e.message;continue}
+   $('msg').textContent=waiting()+'. '+e.message;retry=setTimeout(sync,20000);break}}}
+function sync(){queue=queue.then(drain);return queue}
+function write(fn){const op=fn();outbox.push(op);keepOutbox();applyLocal(op);$('msg').textContent='';render();sync();return Promise.resolve(true)}
+addEventListener('online',sync);
+const patch=(date,id,value)=>value?{fn:'saveEntry',args:[{id,...value}]}:{fn:'deleteEntry',args:[id]};
 function saveCfg(p){
- if(p.committee){const [id,v]=Object.entries(p.committee)[0];return v?server('saveCommittee',{id,...v}):server('deleteCommittee',id)}
- if(p.kept){const [id,v]=Object.entries(p.kept)[0];return v?server('saveKept',{id,...v}):server('deleteKept',id)}
- const [k,v]=Object.entries(p)[0];return server('saveSetting',k,v)}
+ if(p.committee){const [id,v]=Object.entries(p.committee)[0];return v?{fn:'saveCommittee',args:[{id,...v}]}:{fn:'deleteCommittee',args:[id]}}
+ if(p.kept){const [id,v]=Object.entries(p.kept)[0];return v?{fn:'saveKept',args:[{id,...v}]}:{fn:'deleteKept',args:[id]}}
+ const [k,v]=Object.entries(p)[0];return {fn:'saveSetting',args:[k,v]}}
 
 function setKind(k){kind=k;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));
  $('noteLabel').textContent=k==='income'?'Details (optional)':'Spent on';
@@ -548,7 +571,7 @@ const step=n=>{const [y,m]=($('month').value||today().slice(0,7)).split('-').map
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 let loading=false;
 function load(){if(loading)return;loading=true;
- const p=queue.then(()=>server('getData')).then(st=>{apply(st);$('msg').textContent='';render()},e=>{$('msg').textContent='Could not load your records. '+(e&&e.message||'');if(e&&e.message==='Wrong secret key'){api=null;showConnect(true)}$('balanceNote').textContent='Records not loaded'});
+ const p=queue.then(drain).then(()=>server('getData')).then(st=>{apply(st);$('msg').textContent=outbox.length?waiting():'';render()},e=>{$('msg').textContent='Could not load your records. '+(e&&e.message||'');if(e&&e.message==='Wrong secret key'){api=null;showConnect(true)}$('balanceNote').textContent='Records not loaded'});
  queue=p;p.then(()=>loading=false)}
 $('refresh').onclick=()=>{load();toast('Refreshing…')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api&&$('connect').hidden)load()});
@@ -567,7 +590,7 @@ $('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').v
  api={url,key};$('msg').textContent='Connecting…';
  try{const st=await server('getData');try{localStorage.setItem(STORE,JSON.stringify(api))}catch(e){}apply(st);$('msg').textContent='';$('apiKey').value='';showConnect(false);render()}
  catch(e){api=null;$('msg').textContent=e.message}};
-$('disconnect').onclick=()=>{try{localStorage.removeItem(STORE);localStorage.removeItem(STORE+'Data')}catch(e){}location.reload()};
+$('disconnect').onclick=()=>{if(outbox.length){toast(waiting()+'. Disconnect after it is saved.');sync();return}try{localStorage.removeItem(STORE);localStorage.removeItem(STORE+'Data')}catch(e){}location.reload()};
 placeAdds();
 if(api&&goodUrl(api.url)){
  /* show the last saved copy at once, then replace it with fresh data from the sheet */
