@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14293f">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cash Book">
 <title>Clinic cash book</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +50,7 @@ h2{font-size:.9rem;font-weight:600;margin:0;padding:11px 16px;background:var(--s
 .line .right{display:flex;align-items:center;gap:12px}
 .line button{padding:5px 10px;font-size:.85rem}
 button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
-.good{color:var(--brand)}.bad{color:var(--bad)}
+.good{color:var(--good)}.bad{color:var(--bad)}
 .adds{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .adds button{flex:1 1 130px}
 .adds button:first-child,.primary{background:var(--brand);border-color:var(--brand);color:var(--onbrand)}
@@ -65,10 +73,7 @@ dialog form{padding:18px;display:flex;flex-direction:column;gap:12px}
 .sheethead{display:flex;justify-content:space-between;align-items:center}.sheethead h2{background:none;border:0;padding:0;font-size:1.1rem}
 .seg{display:flex}.seg button{flex:1;border-radius:0;padding:8px 4px;font-size:.85rem}
 .seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
-.seg button[data-kind][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--card)}
-.seg button[data-kind="income"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--card)}
-#form #amount,#form h2{color:var(--bad)}#form #save{background:var(--bad);border-color:var(--bad);color:var(--card)}
-#form[data-type="income"] #amount,#form[data-type="income"] h2{color:var(--good)}#form[data-type="income"] #save{background:var(--good);border-color:var(--good)}
+.seg button[data-kind][aria-pressed="true"]{background:var(--brand);color:var(--onbrand)}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-weight:500;color:var(--mute)}
 .f input{font-size:1rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-width:0}
 .f input#amount{font-size:1.5rem;font-weight:600}
@@ -87,13 +92,9 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:.85rem;font-weight:
  .wrap{padding-bottom:90px}.stepper{max-width:none}.adds button:first-child{flex-basis:100%}}
 /* charts */
 .cols>div .panel,.cols>div .panel:last-child{margin-bottom:16px}
-:root{--s1:var(--good);--s2:var(--bad);--neg:var(--bad)}
-/* income green, expense red, profit blue, loss red */
-#weekChart .bar i:not(.neg),#trendChart .bar i:not(.neg){background:var(--brand)}
-.inc,.strip b.inc,#days td:nth-child(2){color:var(--good)}
-.exp,.strip b.exp,#days td:nth-child(3),#days td:nth-child(4),#expenses td:last-child{color:var(--bad)}
-.adds button[data-add="income"]{background:var(--good);border-color:var(--good);color:var(--card)}
-.adds button[data-add="clinic"],.adds button[data-add="personal"]{color:var(--bad);border-color:var(--bad)}
+:root{--s1:#2a78d6;--s2:#eb6834;--neg:#e34948}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--neg:#e66767}}
+:root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--neg:#e66767}
 .chart{padding:12px 16px}
 .scale,.readout{font-size:.8rem;color:var(--mute)}.readout{min-height:2.9em;margin-top:6px}
 .plot{display:flex;height:140px;margin-top:6px;position:relative}
@@ -127,7 +128,7 @@ h2{padding:6px 12px;font-size:.82rem}
 .views button:first-child{border-radius:6px 0 0 6px}.views button:last-child{border-radius:0 6px 6px 0}
 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px}
 .strip div{background:var(--card);padding:4px 8px;font-size:.7rem;color:var(--mute);line-height:1.25}
-.strip b{display:block;font-size:.9rem;color:var(--ink);overflow-wrap:anywhere}.strip b.good{color:var(--brand)}.strip b.bad{color:var(--bad)}
+.strip b{display:block;font-size:.9rem;color:var(--ink);overflow-wrap:anywhere}.strip b.good{color:var(--good)}.strip b.bad{color:var(--bad)}
 .tables{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;column-gap:8px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:.78rem}
 th,td{padding:0 5px;height:19px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -150,6 +151,12 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 @media (max-width:620px){.tops .hero{padding:5px 7px}.tops .hero .cap{font-size:.69rem;white-space:nowrap}.tops .hero b{font-size:1.15rem}}
 .kline{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
 .kline button{border:0;color:var(--bad);padding:4px 6px}
+/* phone: entry buttons at the very top, graph at the very bottom */
+@media (max-width:620px){
+ #tab-today .cols>div{display:contents}#weekPanel{order:1}
+ .wrap>.adds{flex-direction:column;flex-wrap:nowrap;padding:0;border:0;gap:8px;margin-bottom:8px}
+ .wrap>.adds button{flex:none;width:100%;min-height:44px;font-size:.95rem}
+}
 </style>
 </head>
 <body>
@@ -165,6 +172,12 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <div class="hero godbox" aria-live="polite"><span class="cap">Dasbandh 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
 </div>
 <div id="msg" class="msg" role="status"></div>
+<section class="panel narrow" id="connect" hidden><h2>Connect to your Google Sheet</h2>
+<form id="connectForm" class="pad" novalidate>
+<label class="f">Web app URL (ends with /exec)<input type="url" id="apiUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label class="f" style="margin-top:8px">Secret key<input type="password" id="apiKey" autocomplete="current-password"></label>
+<button class="primary" style="margin-top:10px">Connect</button>
+<p class="note" style="margin-top:8px">Saved only on this device.</p></form></section>
 
 <main id="tab-today">
 <div class="stepper"><button type="button" id="dprev" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><input type="date" id="viewDate" aria-label="Date"><button type="button" id="dnext" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -173,15 +186,15 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <section class="panel"><h2>Daily summary</h2>
 <div id="dayTrio"></div>
 <div class="line total"><span id="dayLabel">Profit</span><b id="dayProfit">₹0</b></div>
-<div class="line"><span>Personal expense</span><b id="dayPersonal" class="exp">₹0</b></div>
+<div class="line"><span>Personal expense</span><b id="dayPersonal">₹0</b></div>
 </section>
-<section class="panel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
+<section class="panel" id="weekPanel"><h2>Profit / loss, last 7 days</h2><div class="chart" id="weekChart"></div></section>
 </div>
 <section class="panel"><h2>Entries</h2>
-<div class="adds">
-<button type="button" data-add="income" disabled>Add income</button>
-<button type="button" data-add="clinic" disabled>Add clinic expense</button>
-<button type="button" data-add="personal" disabled>Add personal expense</button>
+<div class="adds" id="adds">
+<button type="button" data-add="personal" disabled>Personal Expenses</button>
+<button type="button" data-add="clinic" disabled>Clinic Expenses</button>
+<button type="button" data-add="income" disabled>Add Income</button>
 </div>
 <div id="entries"></div>
 </section>
@@ -201,20 +214,16 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 </main>
 
 <main id="tab-settings" class="narrow" hidden>
-<section class="panel"><h2>Google Sheet connection</h2>
-<form id="connect" class="pad" novalidate>
-<label class="f">Apps Script web app link (ends with /exec)<input type="url" id="apiUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
-<label class="f" style="margin-top:8px">Secret key<input type="password" id="apiKey" autocomplete="off"></label>
-<button class="primary" style="margin-top:10px">Connect</button> <button type="button" id="forget" hidden>Disconnect this device</button>
-<p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
-</form></section>
 <section class="panel"><h2>Opening balance</h2>
 <form id="settings" class="pad" novalidate>
 <label class="f">Old balance before using this app (₹, use minus for loss)<input type="number" id="opening" step="any" placeholder="0"></label>
 <button class="primary" id="saveOpening" style="margin-top:10px" disabled>Save balance</button>
 </form></section>
-<section class="panel" id="exportCard"><h2>Backup</h2><div class="pad"><button type="button" id="export">Download backup (CSV)</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. The 5% is counted on the whole month's saving (a loss month counts as ₹0). Personal expenses do not reduce profit.</p></div></section>
+<section class="panel"><h2>Your data</h2><div class="pad">
+<p class="note">Everything is saved in your Google Sheet.</p>
+<p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
+<button type="button" id="refresh" style="margin-top:8px">Refresh</button> <button type="button" id="disconnect" style="margin-top:8px">Disconnect this device</button></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Personal expenses do not reduce profit.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
@@ -233,7 +242,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
 <dialog id="sheet" aria-labelledby="formTitle">
 <form id="form" novalidate>
 <div class="sheethead"><h2 id="formTitle">Add entry</h2><button type="button" id="cancel">Close</button></div>
-<div class="seg" role="group" aria-label="Entry type"><button type="button" data-kind="income">Income</button><button type="button" data-kind="clinic">Clinic expense</button><button type="button" data-kind="personal">Personal</button></div>
+<div class="seg" role="group" aria-label="Entry type"><button type="button" data-kind="personal">Personal</button><button type="button" data-kind="clinic">Clinic expense</button><button type="button" data-kind="income">Income</button></div>
 <label class="f">Amount (₹)<input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
 <label class="f"><span id="noteLabel">Details</span><input type="text" id="note" maxlength="120" autocomplete="off"></label>
 <div class="chips" id="chips"></div>
@@ -257,19 +266,22 @@ const NAMES={income:'Income',clinic:'Clinic expense',personal:'Personal expense'
 let months={},cfg={},cfgExists=false,readyM=false,readyC=false,kind='income',editing=null,armed=null,busy=false,tab='today',view='days',armedKeep=null;
 
 const items=()=>Object.values(months).flatMap(m=>Object.entries(m.items||{}).filter(([,v])=>v).map(([id,v])=>({id,...v})));
-function byDay(list){const o={},month={},run={};
- for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
- for(const [date,d] of Object.entries(o))month[date.slice(0,7)]=(month[date.slice(0,7)]||0)+d.income-d.clinic;
- for(const date of Object.keys(o).sort()){const d=o[date],k=date.slice(0,7),gross=d.income-d.clinic,before=run[k]||0;run[k]=before+gross;
+function byDay(list){const o={};for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
+ /* Dasbandh is 5% of the whole month's (income - clinic expense). Each day gets its share, so days add up to the month exactly. */
+ const dates=Object.keys(o).sort(),month={},run={};
+ for(const x of dates){const k=x.slice(0,7);month[k]=(month[k]||0)+o[x].income-o[x].clinic}
+ for(const x of dates){const k=x.slice(0,7),d=o[x],gross=d.income-d.clinic,before=run[k]||0;run[k]=before+gross;
   d.god=month[k]>0?Math.round(run[k]*.05)-Math.round(before*.05):0;d.profit=gross-d.god}
  return o}
-const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k]||0;return t},{income:0,clinic:0,personal:0,profit:0,god:0});
-const net=t=>t.profit;
-function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic],['Less: Dasbandh 5%',t.god]].map(([l,v],i)=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v),i?'exp':'inc'));return r}))}
+const total=days=>days.reduce((t,d)=>{for(const k of ['income','clinic','personal','profit','god'])t[k]+=d[k];return t},{income:0,clinic:0,personal:0,profit:0,god:0});
+const net=t=>t.profit; /* profit is already after Dasbandh */
+
+function trio(box,t){box.replaceChildren(...[['Income',t.income],['Less: clinic expense',t.clinic],['Less: Dasbandh 5%',t.god]].map(([l,v])=>{const r=el('div',null,'line');r.append(el('span',l),el('b',money(v)));return r}))}
 function headline(label,num,p,word){$(label).textContent=word+(p<0?' loss':' profit');$(num).textContent=money(p);$(num).className=tone(p)}
 /* kept cash = separate entries, plus days that were ticked in the earlier version */
 function keptState(days){
- const list=Object.entries(cfg.kept||{}).map(([id,v])=>({key:id,date:v.date,paise:v.paise,at:v.at,remove:{kept:{[id]:null}}})).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+ const list=[...Object.entries(cfg.kept||{}).filter(([,v])=>v).map(([id,v])=>({key:id,date:v.date,paise:v.paise,at:v.at,remove:{kept:{[id]:null}}})),
+  ...Object.entries(cfg.aside||{}).filter(([,v])=>v).map(([d,v])=>({key:d,date:d,paise:v,at:0,remove:{aside:{[d]:0}}}))].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
  const due=total(Object.values(days)).god,kept=list.reduce((t,x)=>t+x.paise,0);return {due,kept,left:due-kept,list}}
 
 const short=p=>{const v=Math.abs(p)/100,f=(n,u)=>+n.toFixed(1)+u;return (p<0?'−':'')+(v>=1e5?f(v/1e5,'L'):v>=1e3?f(v/1e3,'k'):Math.round(v))};
@@ -309,7 +321,7 @@ function render(){
  $('save').disabled=!ready||busy;$('saveOpening').disabled=!ready;
  document.querySelectorAll('[data-add]').forEach(b=>b.disabled=!ready);
  if(!ready)return;
- const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0;
+ const all=items(),days=byDay(all),dates=Object.keys(days).sort(),opening=cfg.opening||0,aside=cfg.aside||{};
  const bal=opening+net(total(Object.values(days)));
  $('balance').textContent=money(bal);
  $('balanceNote').textContent=(bal<0?'Overall loss':'Overall profit')+' across all months';
@@ -327,24 +339,25 @@ function render(){
  $('keepList').replaceChildren(...k.list.map(x=>{const r=el('div',null,'kline'),del=el('button',armedKeep===x.key?'Confirm delete':'Delete');del.type='button';
   del.onclick=()=>{if(armedKeep!==x.key){armedKeep=x.key;render();return}armedKeep=null;write(()=>saveCfg(x.remove))};
   r.append(el('span',nice(x.date)),el('b',money(x.paise)),del);return r}));
- const mine=all.filter(e=>e.date===date).sort((a,b)=>b.at-a.at);
+ const rank={personal:0,clinic:1,income:2};
+ const mine=all.filter(e=>e.date===date).sort((a,b)=>rank[a.kind]-rank[b.kind]||b.at-a.at);
  $('entries').replaceChildren(...(mine.length?mine.map(e=>{
   const b=el('button',null,'entry');b.type='button';
   const s=el('span',e.note||NAMES[e.kind]);s.append(el('small',NAMES[e.kind]));
-  b.append(s,el('b',(e.kind==='income'?'+ ':'− ')+money(e.paise),e.kind==='income'?'inc':'exp'));
+  b.append(s,el('b',(e.kind==='income'?'+ ':'− ')+money(e.paise),e.kind==='income'?'good':''));
   b.onclick=()=>startEdit(e);return b
  }):[el('div','No entries for this date. Use the buttons above to add one.','empty')]));
 
  const m=$('month').value||today().slice(0,7);
  const inMonth=dates.filter(x=>x.startsWith(m)),t=total(inMonth.map(x=>days[x]));
  const before=opening+net(total(dates.filter(x=>x<m+'-00').map(x=>days[x])));
- $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income,'inc'],['Clinic exp.',t.clinic,'exp'],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal,'exp'],['After personal',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c===1?tone(v):c||''));return d}));
+ $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income],['Clinic exp.',t.clinic],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Personal exp.',t.personal],['After personal',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c?tone(v):''));return d}));
  drawCharts(all,days,date,m);
  $('monthPending').textContent=inMonth.length?'Amounts in ₹. Tap a date to open that day.':'';
  const num=p=>(p<0?'−':'')+(Math.abs(p)/100).toLocaleString('en-IN',{maximumFractionDigits:0});
  const short2=x=>nice(x,{day:'numeric',month:'short'});
  const table=(head,rows,foot,textCols)=>{const tb=el('table'),h=el('thead'),bd=el('tbody'),tr=el('tr');head.forEach((x,i)=>tr.append(el('th',x,textCols.includes(i)?'text':'')));h.append(tr);bd.append(...rows);tb.append(h,bd);
-  if(foot){const f=el('tfoot'),r=el('tr');foot.forEach((x,i)=>r.append(el('td',x,head[i]==='Profit'?tone(t.profit):'')));f.append(r);tb.append(f)}return tb};
+  if(foot){const f=el('tfoot'),r=el('tr');foot.forEach(x=>r.append(el('td',x)));f.append(r);tb.append(f)}return tb};
  const split=(box,list,make,head,foot,textCols)=>{const wide=matchMedia('(min-width:820px)').matches&&list.length>10,half=Math.ceil(list.length/2),parts=wide?[list.slice(0,half),list.slice(half)]:[list];
   box.className='tables'+(wide?' two':'');box.replaceChildren(...parts.map((p,i)=>table(head,p.map(make),i===parts.length-1?foot:null,textCols)))};
  const none=box=>{box.className='tables';box.replaceChildren(el('div','Nothing recorded in '+monthName(m)+'.','empty'))};
@@ -352,42 +365,44 @@ function render(){
   tr.append(d,el('td',num(r.income)),el('td',num(r.clinic)),el('td',num(r.personal)),el('td',num(r.profit),tone(r.profit)));
   const c=el('td',r.god?num(r.god):'–');
   tr.append(c);return tr};
- if(inMonth.length)split($('days'),inMonth,dayRow,['Date','Income','Clinic','Personal','Profit','5%'],['Total',num(t.income),num(t.clinic),num(t.personal),num(t.profit),num(t.god)],[0]);else none($('days'));
+ if(inMonth.length)split($('days'),inMonth,dayRow,['Date','Income','Clinic','Personal','Net profit','5%'],['Total',num(t.income),num(t.clinic),num(t.personal),num(t.profit),num(t.god)],[0]);else none($('days'));
  const spent=all.filter(e=>e.kind!=='income'&&e.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
  const expRow=e=>{const tr=el('tr'),i=el('td',null,'text'),open=el('button',e.note);open.type='button';open.onclick=()=>startEdit(e);i.append(open);
   tr.append(el('td',short2(e.date)),i,el('td',e.kind==='clinic'?'Clinic':'Personal','text'),el('td',money(e.paise)));return tr};
  if(spent.length)split($('expenses'),spent,expRow,['Date','Spent on','Type','Amount'],['Total','','',money(t.clinic+t.personal)],[1,2]);else none($('expenses'));
 }
 
-const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let api={url:store.get('cb_url'),key:store.get('cb_key')},newId='';
-const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-async function call(fn,...args){
- const r=await fetch(api.url,{method:'POST',body:JSON.stringify({key:api.key,fn,args}),signal:AbortSignal.timeout(45000)});
- const out=await r.json();if(!out.ok)throw new Error(out.error);apply(out.data)}
-function apply(d){months=d.months||{};cfg=d.cfg||{};readyM=readyC=true;
- if(/^https:\/\/docs\.google\.com\//.test(d.sheetUrl||'')){$('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=d.sheetUrl}
- render()}
 let queue=Promise.resolve();
-function write(fn){const p=queue.then(fn).then(()=>{$('msg').textContent='';return true},e=>{$('msg').textContent='Not done: '+(e.message||'error')+'. Check your internet and try again.';render();return false});queue=p;return p}
-function patch(date,id,value){return value?call('saveEntry',{id,...value}):call('deleteEntry',id)}
-function saveCfg(p){if('opening' in p)return call('saveSetting','opening',p.opening);
- const [id,v]=Object.entries(p.kept)[0];return v?call('saveKept',{id,...v}):call('deleteKept',id)}
+const STORE='clinicCashBook';
+let api=null;try{api=JSON.parse(localStorage.getItem(STORE))}catch(e){}
+const goodUrl=u=>/^https:\/\/script\.google\.com\/(a\/[\w.-]+\/)?macros\/s\/[\w-]+\/exec$/.test(u);
+async function server(fn,...args){
+ if(!api)throw new Error('Not connected');
+ let out;
+ try{const res=await fetch(api.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:api.key,fn,args})});out=await res.json()}
+ catch(e){throw new Error('Could not reach your Google script. Check the internet, the URL and that access is set to Anyone.')}
+ if(!out.ok)throw new Error(out.error);return out.data}
+function apply(st){months=st.months;cfg=st.cfg;readyM=readyC=true;
+ $('sheetOpen').hidden=false;$('sheetOpen').firstElementChild.href=st.sheetUrl}
+function write(fn){const p=queue.then(fn).then(st=>{apply(st);$('msg').textContent='';render();return true},e=>{$('msg').textContent='Not saved. '+(e&&e.message||'Check your internet and try again.');render();return false});queue=p;return p}
+const patch=(date,id,value)=>value?server('saveEntry',{id,...value}):server('deleteEntry',id);
+function saveCfg(p){
+ if(p.kept){const [id,v]=Object.entries(p.kept)[0];return v?server('saveKept',{id,...v}):server('deleteKept',id)}
+ const [k,v]=Object.entries(p)[0];return server('saveSetting',k,v)}
 
-function setKind(k){kind=k;$('form').dataset.type=k;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));
+function setKind(k){kind=k;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));
  $('noteLabel').textContent=k==='income'?'Details (optional)':'Spent on';
  $('note').placeholder=k==='income'?'e.g. OPD':'e.g. '+SUGGEST[k][0];
  $('chips').replaceChildren(...SUGGEST[k].map(v=>{const o=el('button',v);o.type='button';o.onclick=()=>$('note').value=v;return o}))}
 function openSheet(){$('formMsg').textContent='';$('formTitle').textContent=editing?'Edit entry':'Add entry';$('del').hidden=!editing;armed=null;$('del').textContent='Delete this entry';if(!$('sheet').open)$('sheet').showModal()}
-function startAdd(k){editing=null;newId=makeId();$('amount').value='';$('note').value='';$('date').value=$('viewDate').value||today();setKind(k);openSheet();$('amount').focus()}
+function startAdd(k){editing=null;$('amount').value='';$('note').value='';$('date').value=$('viewDate').value||today();setKind(k);openSheet();$('amount').focus()}
 function startEdit(e){editing=e;setKind(e.kind);$('date').value=e.date;$('amount').value=e.paise/100;$('note').value=e.note;openSheet()}
 function reset(){editing=null;$('amount').value='';$('note').value='';$('sheet').close()}
 let toastTimer;function toast(t){$('toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',2200)}
 function showTab(t){tab=t;['today','month','settings'].forEach(n=>$('tab-'+n).hidden=n!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);render()}
 
 const openKeep=()=>{$('keepMsg').textContent='';armedKeep=null;render();if(!$('keepSheet').open)$('keepSheet').showModal()};
-$('keepOpen').onclick=()=>{$('keepAmount').value='';$('keepDate').value=today();keepId=makeId();openKeep()};
-let keepId='';
+$('keepOpen').onclick=()=>{$('keepAmount').value='';$('keepDate').value=today();openKeep()};
 $('keepClose').onclick=()=>$('keepSheet').close();
 $('keepAll').onclick=()=>{const left=keptState(byDay(items())).left;$('keepAmount').value=left>0?left/100:''};
 $('keepForm').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)return;
@@ -395,7 +410,7 @@ $('keepForm').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)
  if(!(paise>0))return say('Enter an amount more than 0.');
  if(!date)return say('Choose a date.');
  say('');busy=true;$('keepSave').disabled=true;
- const id=keepId,ok=await write(()=>saveCfg({kept:{[id]:{date,paise,at:Date.now()}}}));
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),ok=await write(()=>saveCfg({kept:{[id]:{date,paise,at:Date.now()}}}));
  busy=false;$('keepSave').disabled=false;if(ok){$('keepAmount').value='';$('keepSheet').close();toast('Saved')}else say($('msg').textContent);render()};
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>startAdd(b.dataset.add));
@@ -406,16 +421,16 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.datas
 $('cancel').onclick=reset;
 $('sheet').addEventListener('cancel',()=>{editing=null});
 $('del').onclick=async()=>{if(busy||!editing)return;if(!armed){armed=true;$('del').textContent='Tap again to delete';return}
- const old=editing;busy=true;render();const ok=await write(()=>patch(old.date,old.id,null));busy=false;
+ const old=editing;busy=true;render();toast('Saving…');const ok=await write(()=>patch(old.date,old.id,null));busy=false;
  if(ok){reset();toast('Entry deleted')}else $('formMsg').textContent=$('msg').textContent;render()};
 $('form').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyM||!readyC)return;
  const paise=Math.round(parseFloat($('amount').value)*100),date=$('date').value,note=$('note').value.trim(),say=t=>$('formMsg').textContent=t;
  if(!(paise>0))return say('Enter an amount more than 0.');
  if(kind!=='income'&&!note)return say('Write where the money was spent.');
  if(!date)return say('Choose a date.');
- const old=editing,id=old?old.id:newId;
+ const old=editing,id=old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  const entry={date,kind,paise,note,at:old?old.at:Date.now()};
- say('');busy=true;render();
+ say('');busy=true;render();toast('Saving…');
  const ok=await write(()=>patch(date,id,entry));
  busy=false;if(ok){reset();$('viewDate').value=date;$('month').value=date.slice(0,7);toast('Saved')}else say($('msg').textContent);render()};
 $('settings').onsubmit=ev=>{ev.preventDefault();if(!readyC)return;const v=Math.round(parseFloat($('opening').value||0)*100);$('opening').blur();write(()=>saveCfg({opening:v})).then(ok=>ok&&toast('Balance saved'))};
@@ -425,24 +440,31 @@ $('dprev').onclick=()=>stepDay(-1);$('dnext').onclick=()=>stepDay(1);
 $('month').onchange=render;
 const step=n=>{const [y,m]=($('month').value||today().slice(0,7)).split('-').map(Number),d=new Date(y,m-1+n,1);$('month').value=d.getFullYear()+'-'+pad(d.getMonth()+1);render()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('export').onclick=async()=>{
- const q=s=>'"'+String(s).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
- const rows=[['Date','Type','Amount','Details'],...items().sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at).map(e=>[e.date,NAMES[e.kind],e.paise/100,q(e.note)]),...keptState({}).list.map(x=>[x.date,"Dasbandh 5% cash kept",x.paise/100,'']),['','Old balance',(cfg.opening||0)/100,'']];
- const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='clinic-cash-book-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-
+let loading=false;
+function load(){if(loading)return;loading=true;
+ const p=queue.then(()=>server('getData')).then(st=>{apply(st);$('msg').textContent='';render()},e=>{$('msg').textContent='Could not load your records. '+(e&&e.message||'');if(e&&e.message==='Wrong secret key'){api=null;showConnect(true)}$('balanceNote').textContent='Records not loaded'});
+ queue=p;p.then(()=>loading=false)}
+$('refresh').onclick=()=>{load();toast('Refreshing…')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api&&$('connect').hidden)load()});
 setKind('income');$('viewDate').value=$('date').value=today();$('month').value=today().slice(0,7);
-const load=()=>write(()=>call('getData'));
-function connected(){$('forget').hidden=!api.url;$('apiUrl').value=api.url}
-$('connect').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').value.trim(),key=$('apiKey').value||api.key,say=t=>$('msg').textContent=t;
- if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url))return say('Paste the web app link that starts with https://script.google.com and ends with /exec.');
- if(!key)return say('Enter your secret key.');
- api={url,key};readyM=readyC=false;render();say('Connecting…');
- if(await load()){store.set('cb_url',url);store.set('cb_key',key);$('apiKey').value='';connected();toast('Connected');showTab('today')}};
-$('forget').onclick=()=>{store.set('cb_url','');store.set('cb_key','');location.reload()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&api.url&&readyM&&!$('sheet').open&&!$('keepSheet').open)load()});
-connected();
-if(api.url&&api.key){$('balanceNote').textContent='Loading your records';load().then(ok=>{if(!ok)$('balanceNote').textContent='Records not loaded'})}
-else{showTab('settings');$('balanceNote').textContent='Not connected';$('msg').textContent='Connect your Google Sheet to start.'}
+const phone=matchMedia('(max-width:620px)'),adds=$('adds'),addsHome=$('entries');
+function placeAdds(){
+ if(phone.matches)document.querySelector('.tops').after(adds);else addsHome.before(adds);
+ adds.style.display=!$('connect').hidden||(phone.matches&&tab!=='today')?'none':''}
+phone.addEventListener('change',placeAdds);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',placeAdds));
+$('days').addEventListener('click',()=>setTimeout(placeAdds));
+function showConnect(on){$('connect').hidden=!on;document.querySelectorAll('main,nav,.tops').forEach(e=>e.style.display=on?'none':'');placeAdds()}
+$('connectForm').onsubmit=async ev=>{ev.preventDefault();const url=$('apiUrl').value.trim(),key=$('apiKey').value;
+ if(!goodUrl(url)){$('msg').textContent='Paste the Web app URL that ends with /exec.';return}
+ if(!key){$('msg').textContent='Type your secret key.';return}
+ api={url,key};$('msg').textContent='Connecting…';
+ try{const st=await server('getData');try{localStorage.setItem(STORE,JSON.stringify(api))}catch(e){}apply(st);$('msg').textContent='';$('apiKey').value='';showConnect(false);render()}
+ catch(e){api=null;$('msg').textContent=e.message}};
+$('disconnect').onclick=()=>{try{localStorage.removeItem(STORE)}catch(e){}location.reload()};
+placeAdds();
+if(api&&goodUrl(api.url))load();else{api=null;showConnect(true)}
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
