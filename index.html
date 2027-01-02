@@ -250,7 +250,7 @@ dialog{border-radius:16px}
 <p class="note">Everything is saved in your Google Sheet.</p>
 <p class="note" id="sheetOpen" hidden style="margin-top:8px"><a target="_blank" rel="noopener">Open my Google Sheet</a></p>
 <button type="button" id="refresh" style="margin-top:8px">Refresh</button> <button type="button" id="disconnect" style="margin-top:8px">Disconnect this device</button></div></section>
-<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. From January 2027, Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Home expenses do not reduce profit, but they do reduce the top balance and the closing balance.</p></div></section>
+<section class="panel"><h2>How figures are calculated</h2><div class="pad"><p class="note">Net profit = Income − Clinic expenses − Dasbandh 5%. From February 2025, Dasbandh is 5% of the whole month's Income minus Clinic expenses. A day with more expense than income lowers it. A loss month has no Dasbandh. Home expenses do not reduce profit, but they do reduce the top balance and the closing balance.</p></div></section>
 </main>
 </div>
 <div id="toast" role="status"></div>
@@ -308,7 +308,7 @@ const NAMES={income:'Income',clinic:'Clinic expense',personal:'Home expense'};
 let months={},cfg={},cfgExists=false,readyM=false,readyC=false,kind='income',editing=null,armed=null,busy=false,tab='today',view='days',armedKeep=null;
 
 const items=()=>Object.values(months).flatMap(m=>Object.entries(m.items||{}).filter(([,v])=>v).map(([id,v])=>({id,...v})));
-const DASBANDH_FROM='9999-01'; /* PAUSED. Set back to a month such as '2027-01' to switch Dasbandh on */
+const DASBANDH_FROM='2025-02'; /* first month with Dasbandh; '9999-01' pauses it */
 function byDay(list){const o={};for(const e of list){const d=o[e.date]||(o[e.date]={income:0,clinic:0,personal:0});d[e.kind]+=e.paise}
  /* Dasbandh is 5% of the whole month's (income - clinic expense). Each day gets its share, so days add up to the month exactly. */
  const dates=Object.keys(o).sort(),month={},run={};
