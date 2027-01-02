@@ -171,6 +171,14 @@ h2{background:#fff;font-weight:800;font-size:.9rem;color:var(--ink)}
 .godbox button,.chips button{border-color:var(--brand);color:var(--brand);background:#f7fff9}
 .stepper input,.stepper button,.f input{border-radius:10px}
 dialog{border-radius:16px}
+/* committee box */
+.tops .combox{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;padding:6px 10px}
+.combox .cap{margin-right:auto}.combox b{font-size:1.15rem}.combox small{display:flex;flex-wrap:wrap;gap:0 12px;width:100%;font-size:.75rem;color:var(--mute)}
+.combox small:empty{display:none}.combox button{padding:2px 10px;font-size:.78rem;border-color:var(--brand);color:var(--brand);background:#f7fff9}
+@media (max-width:620px){.tops .combox small{display:flex}}
+.comrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;border-top:1px solid var(--line);padding:7px 0}.comrow:first-child{border-top:0}
+.comrow>div{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}.comrow small{grid-column:1;color:var(--mute)}.comrow button{grid-column:2;grid-row:1/3}
+.chips button[aria-pressed="true"]{background:var(--brand);color:var(--onbrand)}
 /* every expense amount in red */
 .exp,#dayTrio .line:nth-child(2) b,#dayHome,#catChart b,#days td:nth-child(3),#days td:nth-child(4),#expenses td:last-child,.strip b.exp{color:var(--bad)}
 #sheet:not(:has([data-kind="income"][aria-pressed="true"])) input#amount{color:var(--bad)}
@@ -188,6 +196,7 @@ dialog{border-radius:16px}
 <div class="tops">
 <div class="hero" aria-live="polite"><div><span class="cap">Net balance carried forward</span><small id="balanceNote">Loading your records</small></div><b id="balance">…</b></div>
 <div class="hero godbox" aria-live="polite"><span class="cap">Dasbandh 5% still to keep</span><b id="godLeft">…</b><small id="godNote"></small><button type="button" id="keepOpen" disabled>+ Add cash</button></div>
+<div class="hero combox" aria-live="polite"><span class="cap">Committee still to pay</span><b id="comLeft">…</b><button type="button" id="comOpen">Open</button><small id="comNote"></small></div>
 </div>
 <div id="msg" class="msg" role="status"></div>
 <section class="panel narrow" id="connect" hidden><h2>Connect to your Google Sheet</h2>
@@ -254,6 +263,21 @@ dialog{border-radius:16px}
 <div id="keepMsg" class="msg" role="alert"></div>
 <button class="primary" id="keepSave">Save</button>
 <div id="keepList"></div>
+</form>
+</dialog>
+<dialog id="comSheet" aria-labelledby="comTitle">
+<form id="comForm" novalidate>
+<div class="sheethead"><h2 id="comTitle">Committee</h2><button type="button" id="comClose">Close</button></div>
+<div id="comRows"></div>
+<div class="seg" role="group" aria-label="Committee action"><button type="button" id="comModePaid">Pay</button><button type="button" id="comModeDue">Set month amount</button></div>
+<label class="f" id="comNameBox">Committee name<input type="text" id="comName" maxlength="40" autocomplete="off" placeholder="e.g. Sharma committee"></label>
+<div class="chips" id="comChips"></div>
+<label class="f"><span id="comAmountLabel">Amount paid (₹)</span><input type="number" id="comAmount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+<label class="f" id="comMonthBox">Month<input type="month" id="comMonth"></label>
+<label class="f" id="comDateBox">Date<input type="date" id="comDate"></label>
+<div id="comMsg" class="msg" role="alert"></div>
+<button class="primary" id="comSave">Save</button>
+<div id="comList"></div>
 </form>
 </dialog>
 <dialog id="sheet" aria-labelledby="formTitle">
@@ -352,6 +376,7 @@ function render(){
  document.querySelector('.godbox .cap').textContent=k.left<0?"Dasbandh 5% kept extra":"Dasbandh 5% still to keep";
  $('godNote').textContent='Total '+money(k.due)+' · Kept '+money(k.kept);
  $('keepOpen').disabled=false;
+ drawCom();
  $('keepStrip').replaceChildren(...[['Total 5%',k.due],['Kept so far',k.kept],[k.left<0?'Extra kept':'Still to keep',Math.abs(k.left)]].map(([l,v])=>{const c=el('div',l);c.append(el('b',money(v)));return c}));
  $('keepList').replaceChildren(...k.list.map(x=>{const r=el('div',null,'kline'),del=el('button',armedKeep===x.key?'Confirm delete':'Delete');del.type='button';
   del.onclick=()=>{if(armedKeep!==x.key){armedKeep=x.key;render();return}armedKeep=null;write(()=>saveCfg(x.remove))};
@@ -404,6 +429,7 @@ function apply(st){months=st.months;cfg=st.cfg;readyM=readyC=true;
 function write(fn){const p=queue.then(fn).then(st=>{apply(st);$('msg').textContent='';render();return true},e=>{$('msg').textContent='Not saved. '+(e&&e.message||'Check your internet and try again.');render();return false});queue=p;return p}
 const patch=(date,id,value)=>value?server('saveEntry',{id,...value}):server('deleteEntry',id);
 function saveCfg(p){
+ if(p.committee){const [id,v]=Object.entries(p.committee)[0];return v?server('saveCommittee',{id,...v}):server('deleteCommittee',id)}
  if(p.kept){const [id,v]=Object.entries(p.kept)[0];return v?server('saveKept',{id,...v}):server('deleteKept',id)}
  const [k,v]=Object.entries(p)[0];return server('saveSetting',k,v)}
 
@@ -411,7 +437,7 @@ function setKind(k){kind=k;document.querySelectorAll('[data-kind]').forEach(b=>b
  $('noteLabel').textContent=k==='income'?'Details (optional)':'Spent on';
  $('note').placeholder=k==='income'?'e.g. OPD':'e.g. '+SUGGEST[k][0];
  $('chips').replaceChildren(...SUGGEST[k].map(v=>{const o=el('button',v);o.type='button';o.onclick=()=>$('note').value=v;return o}))}
-function openSheet(){$('formMsg').textContent='';$('formTitle').textContent=editing?'Edit entry':kind==='income'?'Income':'Expenses';document.querySelector('.seg').hidden=!editing&&kind==='income';document.querySelector('[data-kind="income"]').hidden=!editing;$('del').hidden=!editing;armed=null;$('del').textContent='Delete this entry';if(!$('sheet').open)$('sheet').showModal()}
+function openSheet(){$('formMsg').textContent='';$('formTitle').textContent=editing?'Edit entry':kind==='income'?'Income':'Expenses';document.querySelector('#sheet .seg').hidden=!editing&&kind==='income';document.querySelector('[data-kind="income"]').hidden=!editing;$('del').hidden=!editing;armed=null;$('del').textContent='Delete this entry';if(!$('sheet').open)$('sheet').showModal()}
 function startAdd(k){editing=null;$('amount').value='';$('note').value='';$('date').value=$('viewDate').value||today();setKind(k);openSheet();$('amount').focus()}
 function startEdit(e){editing=e;setKind(e.kind);$('date').value=e.date;$('amount').value=e.paise/100;$('note').value=e.note;openSheet()}
 function reset(){editing=null;$('amount').value='';$('note').value='';$('sheet').close()}
@@ -437,6 +463,60 @@ matchMedia('(min-width:820px)').addEventListener('change',()=>render());
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('cancel').onclick=reset;
 $('sheet').addEventListener('cancel',()=>{editing=null});
+
+/* committees: each has a month amount ("due") paid in parts; anything unpaid stays on the balance */
+let comMode='paid',comPick='',comArmed=null;
+const comRecords=()=>Object.entries(cfg.committee||{}).filter(([,v])=>v).map(([id,v])=>({id,...v}));
+function comState(){
+ const month=today().slice(0,7),by={};
+ for(const r of comRecords()){const k=r.name.toLowerCase(),c=by[k]||(by[k]={key:k,name:r.name,due:0,paid:0,monthDue:0,monthPaid:0});
+  const m=r.date.slice(0,7),now=m===month;
+  if(r.type==='due'){if(m<=month)c.due+=r.paise;if(now)c.monthDue+=r.paise}
+  else{c.paid+=r.paise;if(now)c.monthPaid+=r.paise}}
+ const list=Object.values(by).sort((a,b)=>a.name.localeCompare(b.name));
+ for(const c of list)c.left=c.due-c.paid;
+ return {list,left:list.reduce((t,c)=>t+Math.max(0,c.left),0)}}
+function drawCom(){
+ const {list,left}=comState(),old=!cfg.committee;
+ $('comLeft').textContent=money(left);
+ $('comNote').replaceChildren(...list.map(c=>el('span',c.name+': '+(c.left<0?'extra '+money(-c.left):money(c.left)))));
+ if(!list.some(c=>c.key===comPick))comPick=(list.find(c=>c.left>0)||list[0]||{}).key||'';
+ $('comRows').replaceChildren(...(list.length?list.map(c=>{const r=el('div',null,'comrow'),head=el('div'),pay=el('button','Pay');pay.type='button';
+   head.append(el('b',c.name),el('b',c.left<0?'Extra '+money(-c.left):'Left '+money(c.left)));
+   pay.onclick=()=>{comMode='paid';comPick=c.key;drawCom();$('comAmount').focus()};
+   const carried=c.left-(c.monthDue-c.monthPaid);
+   r.append(head,el('small','This month '+money(c.monthDue)+' · Paid '+money(c.monthPaid)+(carried?' · '+(carried>0?'Old balance ':'Advance ')+money(Math.abs(carried)):'')),pay);return r})
+  :[el('div','No committee yet. Add its name and this month\'s amount below.','empty')]));
+ const paying=comMode==='paid'&&list.length>0;
+ $('comModePaid').setAttribute('aria-pressed',paying);$('comModeDue').setAttribute('aria-pressed',!paying);$('comModePaid').disabled=!list.length;
+ $('comNameBox').hidden=paying;$('comDateBox').hidden=!paying;$('comMonthBox').hidden=paying;
+ $('comAmountLabel').textContent=paying?'Amount paid (₹)':'Committee amount for the month (₹)';
+ $('comChips').replaceChildren(...list.map(c=>{const b=el('button',c.name);b.type='button';
+   if(paying)b.setAttribute('aria-pressed',c.key===comPick);
+   b.onclick=()=>{if(paying){comPick=c.key;drawCom()}else $('comName').value=c.name};return b}),
+  ...(paying&&comState().list.some(c=>c.key===comPick&&c.left>0)?[(()=>{const b=el('button','Fill full balance');b.type='button';b.onclick=()=>$('comAmount').value=list.find(c=>c.key===comPick).left/100;return b})()]:[]));
+ $('comSave').disabled=old||busy;
+ if(old)$('comMsg').textContent='Update the Apps Script code once to use Committee, then tap Refresh in Settings.';
+ $('comList').replaceChildren(...comRecords().sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,30).map(x=>{const r=el('div',null,'kline'),del=el('button',comArmed===x.id?'Confirm delete':'Delete');del.type='button';
+  del.onclick=()=>{if(comArmed!==x.id){comArmed=x.id;drawCom();return}comArmed=null;write(()=>saveCfg({committee:{[x.id]:null}}))};
+  r.append(el('span',(x.type==='due'?nice(x.date,{month:'short',year:'numeric'}):nice(x.date))+' · '+x.name+(x.type==='due'?' · amount':' · paid')),el('b',money(x.paise)),del);return r}))}
+$('comOpen').onclick=()=>{$('comMsg').textContent='';comArmed=null;comMode='paid';$('comAmount').value='';$('comName').value='';$('comDate').value=today();$('comMonth').value=today().slice(0,7);drawCom();$('comSheet').showModal()};
+$('comClose').onclick=()=>$('comSheet').close();
+$('comModePaid').onclick=()=>{comMode='paid';$('comMsg').textContent='';drawCom()};
+$('comModeDue').onclick=()=>{comMode='due';$('comMsg').textContent='';drawCom()};
+$('comForm').onsubmit=async ev=>{ev.preventDefault();if(busy||!readyC||!cfg.committee)return;
+ const list=comState().list,paying=comMode==='paid'&&list.length>0,say=t=>$('comMsg').textContent=t;
+ const typed=$('comName').value.trim(),found=list.find(c=>c.key===(paying?comPick:typed.toLowerCase())),name=found?found.name:typed;
+ const paise=Math.round(parseFloat($('comAmount').value)*100),date=paying?$('comDate').value:$('comMonth').value&&$('comMonth').value+'-01';
+ if(!name)return say('Enter the committee name.');
+ if(!(paise>0))return say('Enter an amount more than 0.');
+ if(!date)return say(paying?'Choose a date.':'Choose a month.');
+ /* one "due" per committee per month: saving again changes it */
+ const same=!paying&&comRecords().find(r=>r.type==='due'&&r.date===date&&r.name.toLowerCase()===name.toLowerCase());
+ const id=same?same.id:Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ say('');busy=true;$('comSave').disabled=true;
+ const ok=await write(()=>saveCfg({committee:{[id]:{type:paying?'paid':'due',name,date,paise,at:Date.now()}}}));
+ busy=false;if(ok){$('comAmount').value='';$('comName').value='';comMode='paid';comPick=name.toLowerCase();toast('Saved')}else say($('msg').textContent);render()};
 /* tap or click outside a dialog closes it (Esc is handled by the browser) */
 for(const d of document.querySelectorAll('dialog')){let out=false;
  const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
