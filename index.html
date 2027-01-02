@@ -158,7 +158,7 @@ td label{display:inline-flex;align-items:center;gap:3px;cursor:pointer}td input{
  .wrap>.adds button{flex:none;width:100%;min-height:44px;font-size:.95rem}
 }
 /* bright grocery-app style: yellow header, green actions, rounded white cards (light only) */
-:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#f4f6fb;--card:#fff;--ink:#1f1f1f;--mute:#5f6368;--line:#e8e8e8;--soft:#fafafa;--bar:#f8cb46;--brand:#0c831f;--onbrand:#fff;--good:#0c831f;--bad:#c93a2e;--s1:#0c831f;--s2:#d98e00;--neg:#d64535;color-scheme:light}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#f4f6fb;--card:#fff;--ink:#1f1f1f;--mute:#5f6368;--line:#e8e8e8;--soft:#fafafa;--bar:#f8cb46;--brand:#0c831f;--onbrand:#fff;--good:#0c831f;--bad:#c93a2e;--s1:#0c831f;--s2:#c93a2e;--neg:#d64535;color-scheme:light}
 .appbar{color:#1f1f1f}h1{font-weight:800;font-size:1.15rem}.appbar div{min-height:52px}
 nav button{color:#4a4120}nav button[aria-current="page"]{background:#fff;color:#1f1f1f}
 button{border-radius:8px;font-weight:700}
@@ -171,6 +171,9 @@ h2{background:#fff;font-weight:800;font-size:.9rem;color:var(--ink)}
 .godbox button,.chips button{border-color:var(--brand);color:var(--brand);background:#f7fff9}
 .stepper input,.stepper button,.f input{border-radius:10px}
 dialog{border-radius:16px}
+/* every expense amount in red */
+.exp,#dayTrio .line:nth-child(2) b,#dayHome,#catChart b,#days td:nth-child(3),#days td:nth-child(4),#expenses td:last-child,.strip b.exp{color:var(--bad)}
+#sheet:not(:has([data-kind="income"][aria-pressed="true"])) input#amount{color:var(--bad)}
 @media (max-width:620px){nav button{color:var(--mute)}nav button[aria-current="page"]{background:none;color:var(--brand)}}
 </style>
 </head>
@@ -306,8 +309,8 @@ function bars(box,cols){
  const zero=-lo/span*100,plot=el('div',null,'plot'),axis=el('div',null,'xl'),out=el('div','Tap a bar to see its figures.','readout');
  const line=el('span',null,'zero');line.style.bottom=zero+'%';plot.append(line);
  for(const c of cols){
-  const col=el('button',null,'col');col.type='button';col.setAttribute('aria-label',c.tip);
-  col.onclick=col.onpointerenter=col.onfocus=()=>out.textContent=c.tip;
+  const col=el('button',null,'col');col.type='button';col.setAttribute('aria-label',c.tip+(c.red||''));
+  col.onclick=col.onpointerenter=col.onfocus=()=>out.replaceChildren(c.tip,c.red?el('span',c.red,'exp'):'');
   c.vals.forEach((v,i)=>{const b=el('span',null,'bar'),f=el('i',null,v<0?'neg':i?'s2':''),h=Math.abs(v)/span*100;f.style.height=h+'%';f.style.bottom=(v<0?zero-h:zero)+'%';b.append(f);col.append(b)});
   plot.append(col);
   const x=el('span',c.label);if(c.under!=null)x.prepend(el('b',c.under));axis.append(x)}
@@ -319,7 +322,7 @@ function drawCharts(all,days,date,m){
   return {label:nice(x,{weekday:'short'}),under:short(p),tip:nice(x,{day:'numeric',month:'short'})+': '+(p<0?'loss ':'profit ')+money(Math.abs(p)),vals:[p]}}));
  const [y,mo]=m.split('-').map(Number),len=new Date(y,mo,0).getDate();
  bars($('flowChart'),Array.from({length:len},(_,i)=>{const x=m+'-'+pad(i+1),d=days[x]||{income:0,clinic:0};
-  return {label:i%7?'':String(i+1),tip:nice(x,{day:'numeric',month:'short'})+': income '+money(d.income)+', clinic expense '+money(d.clinic),vals:[d.income,d.clinic]}}));
+  return {label:i%7?'':String(i+1),tip:nice(x,{day:'numeric',month:'short'})+': income '+money(d.income)+', clinic expense ',red:money(d.clinic),vals:[d.income,d.clinic]}}));
  bars($('trendChart'),[-5,-4,-3,-2,-1,0].map(n=>{const d=new Date(y,mo-1+n,1),k=d.getFullYear()+'-'+pad(d.getMonth()+1);
   const p=total(Object.keys(days).filter(x=>x.startsWith(k)).map(x=>days[x])).profit;
   return {label:nice(k+'-01',{month:'short'}),under:short(p),tip:monthName(k)+': '+(p<0?'loss ':'profit ')+money(Math.abs(p)),vals:[p]}}));
@@ -358,14 +361,14 @@ function render(){
  $('entries').replaceChildren(...(mine.length?mine.map(e=>{
   const b=el('button',null,'entry');b.type='button';
   const s=el('span',e.note||NAMES[e.kind]);s.append(el('small',NAMES[e.kind]));
-  b.append(s,el('b',(e.kind==='income'?'+ ':'− ')+money(e.paise),e.kind==='income'?'good':''));
+  b.append(s,el('b',(e.kind==='income'?'+ ':'− ')+money(e.paise),e.kind==='income'?'good':'exp'));
   b.onclick=()=>startEdit(e);return b
  }):[el('div','No entries for this date. Use the buttons above to add one.','empty')]));
 
  const m=$('month').value||today().slice(0,7);
  const inMonth=dates.filter(x=>x.startsWith(m)),t=total(inMonth.map(x=>days[x]));
  const before=opening+net(total(dates.filter(x=>x<m+'-00').map(x=>days[x])));
- $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income],['Clinic exp.',t.clinic],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Home exp.',t.personal],['After home',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c?tone(v):''));return d}));
+ $('strip').replaceChildren(...[['Carried fwd',before,1],['Income',t.income],['Clinic exp.',t.clinic,'exp'],[t.profit<0?'Month loss':'Month profit',t.profit,1],['Home exp.',t.personal,'exp'],['After home',t.profit-t.personal,1],["Dasbandh 5%",t.god],['Closing balance',before+net(t),1]].map(([l,v,c])=>{const d=el('div',l);d.append(el('b',money(v),c==='exp'?'exp':c?tone(v):''));return d}));
  drawCharts(all,days,date,m);
  $('monthPending').textContent=inMonth.length?'Amounts in ₹. Tap a date to open that day.':'';
  const num=p=>(p<0?'−':'')+(Math.abs(p)/100).toLocaleString('en-IN',{maximumFractionDigits:0});
