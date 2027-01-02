@@ -434,6 +434,11 @@ matchMedia('(min-width:820px)').addEventListener('change',()=>render());
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 $('cancel').onclick=reset;
 $('sheet').addEventListener('cancel',()=>{editing=null});
+/* tap or click outside a dialog closes it (Esc is handled by the browser) */
+for(const d of document.querySelectorAll('dialog')){let out=false;
+ const outside=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
+ d.addEventListener('pointerdown',e=>{out=outside(e)});
+ d.addEventListener('click',e=>{if(out&&outside(e)){d.close();if(d.id==='sheet')editing=null}out=false})}
 $('del').onclick=async()=>{if(busy||!editing)return;if(!armed){armed=true;$('del').textContent='Tap again to delete';return}
  const old=editing;busy=true;render();toast('Saving…');const ok=await write(()=>patch(old.date,old.id,null));busy=false;
  if(ok){reset();toast('Entry deleted')}else $('formMsg').textContent=$('msg').textContent;render()};
